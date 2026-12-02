@@ -1,0 +1,11 @@
+# Fine riga normalizzate nel repository (i file restano leggibili anche su Windows)
+* text=auto
+
+# File di testo del progetto
+*.html        text
+*.md          text
+*.xml         text
+*.webmanifest text
+
+# Immagini: mai toccare i byte
+*.png binary
