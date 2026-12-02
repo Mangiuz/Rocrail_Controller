@@ -1,0 +1,30 @@
+<modplan title="FER Layout" locs="locomotive.xml" routes="rt.xml" savemodplan="true" savemodules="true" initfield="false" modroutes="true" remark="" subtitle="Modular Track Layout">
+  <module filename="Casalecchio.xml" x="1" y="2" id="CAS" title="CAS" cx="11" cy="3" z="1" nr="0" red="0" green="0" blue="0">
+    <connection side="point-e" modid="CRE" id="CAS"/>
+  </module>
+  <module filename="Crespellano.xml" x="18" y="2" id="CRE" title="Crespellano" cx="13" cy="3" z="2" nr="0" red="0" green="0" blue="0">
+    <connection side="point-w" modid="CAS" id="CRE"/>
+    <connection side="point-e" modid="MUF" id="CRE"/>
+  </module>
+  <module filename="Muffa.xml" x="33" y="2" id="MUF" title="Muffa" cx="7" cy="2" z="3" nr="0">
+    <connection side="point-w" modid="CRE" id="MUF"/>
+    <connection side="point-e" modid="BAZ" id="MUF"/>
+  </module>
+  <module filename="Bazzano.xml" x="41" y="0" id="BAZ" title="BAZ" cx="14" cy="3" z="4" nr="0" red="0" green="0" blue="0">
+    <connection side="point-w" modid="MUF" id="BAZ"/>
+    <connection side="point-e" modid="SAV" id="BAZ"/>
+  </module>
+  <module filename="Savignano.xml" x="60" y="2" id="SAV" title="SAV" cx="5" cy="6" z="5" nr="0" red="0" green="0" blue="0">
+    <connection side="point-e" modid="Bivio"/>
+    <connection side="point-w" modid="BAZ"/>
+  </module>
+  <module filename="Bivio.xml" x="49" y="7" id="Bivio" title="Bivio" cx="11" cy="7" z="6" nr="0" red="0" green="0" blue="0">
+    <connection side="point-e" modid="SAV"/>
+    <connection side="point-w" modid="Vignola"/>
+    <connection side="point-s" modid="ca2"/>
+  </module>
+  <module filename="C:\CasalecchioVignola\Vignola.xml" x="40" y="7" id="Vignola" title="Vignola" cx="9" cy="4" z="7" rotation="180" nr="0" red="0" green="0" blue="0">
+    <connection side="point-w" modid="Bivio" id="Vignola"/>
+  </module>
+  <module filename="Consensi.xml" x="1" y="16" id="CONS" title="Consensi" cx="7" cy="2" z="8" nr="0"/>
+</modplan>

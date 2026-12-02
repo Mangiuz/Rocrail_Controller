@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plan title="Consensi" scale="87">
+  <zlevel title="Consensi" z="8" />
+  <colist>
+    <co id="CONS_ATTIVO" x="0" y="0" z="8" desc="Consensi di linea inseriti" iid="VIRT" bus="0" addr="1" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_CASALECCHIO_CRESPELLANO_RIC" x="1" y="0" z="8" desc="Casalecchio chiede consenso a Crespellano" iid="VIRT" bus="0" addr="2" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_CASALECCHIO_CRESPELLANO_OK" x="2" y="0" z="8" desc="Crespellano concede consenso a Casalecchio" iid="VIRT" bus="0" addr="3" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_CRESPELLANO_CASALECCHIO_RIC" x="3" y="0" z="8" desc="Crespellano chiede consenso a Casalecchio" iid="VIRT" bus="0" addr="4" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_CRESPELLANO_CASALECCHIO_OK" x="4" y="0" z="8" desc="Casalecchio concede consenso a Crespellano" iid="VIRT" bus="0" addr="5" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_CRESPELLANO_BAZZANO_RIC" x="5" y="0" z="8" desc="Crespellano chiede consenso a Bazzano" iid="VIRT" bus="0" addr="6" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_CRESPELLANO_BAZZANO_OK" x="6" y="0" z="8" desc="Bazzano concede consenso a Crespellano" iid="VIRT" bus="0" addr="7" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_BAZZANO_CRESPELLANO_RIC" x="0" y="1" z="8" desc="Bazzano chiede consenso a Crespellano" iid="VIRT" bus="0" addr="8" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_BAZZANO_CRESPELLANO_OK" x="1" y="1" z="8" desc="Crespellano concede consenso a Bazzano" iid="VIRT" bus="0" addr="9" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_BAZZANO_VIGNOLA_RIC" x="2" y="1" z="8" desc="Bazzano chiede consenso a Vignola" iid="VIRT" bus="0" addr="10" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_BAZZANO_VIGNOLA_OK" x="3" y="1" z="8" desc="Vignola concede consenso a Bazzano" iid="VIRT" bus="0" addr="11" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_VIGNOLA_BAZZANO_RIC" x="4" y="1" z="8" desc="Vignola chiede consenso a Bazzano" iid="VIRT" bus="0" addr="12" port="0" toggleswitch="true" operable="true" show="true" />
+    <co id="CONS_VIGNOLA_BAZZANO_OK" x="5" y="1" z="8" desc="Bazzano concede consenso a Vignola" iid="VIRT" bus="0" addr="13" port="0" toggleswitch="true" operable="true" show="true" />
+  </colist>
+  <tklist />
+  <swlist />
+  <fblist />
+  <sglist />
+  <bklist />
+  <txlist />
+  <stlist />
+  <locationlist />
+</plan>
