@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2A2F2B">
+<link rel="manifest" href="banco.webmanifest">
+<title>Banco di stazione</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"Bahnschrift","DIN Alternate","DIN 2014","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  /* il banco è un oggetto fisico: colori fissi, come la lamiera e lo smalto di un banco ACEI FS */
+  --room:#1F2320; --metal:#3A403B; --metal-hi:#4A514B; --metal-lo:#2A2F2B;
+  --enamel:#AEB9A6; --enamel-seam:#9CA893; --ink:#161916; --plate:#141714; --plate-ink:#EEEBE1;
+  --amber:#FFB43A; --lamp-red:#FF3B2B; --lamp-white:#FFF1C1; --lamp-green:#48D17F;
+  /* dialoghi: seguono il tema del dispositivo */
+  --d-bg:#EDF0EB; --d-ink:#1E2621; --d-muted:#56625B; --d-line:#B3BDB5; --d-key:#F6F7F3; --d-edge:#9EA99F;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --d-bg:#222A26; --d-ink:#E4EAE5; --d-muted:#98A39C; --d-line:#37423C; --d-key:#2C3530; --d-edge:#46524B; }
+}
+:root[data-theme="dark"]{ --d-bg:#222A26; --d-ink:#E4EAE5; --d-muted:#98A39C; --d-line:#37423C; --d-key:#2C3530; --d-edge:#46524B; }
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:var(--room);color:var(--plate-ink);font-family:var(--font);
+  font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;display:flex}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* ---------- il banco ---------- */
+.banco{flex:1;min-width:0;display:flex;flex-direction:column;margin:8px;padding:8px 10px 10px;border-radius:12px;
+  background:linear-gradient(180deg,var(--metal-hi),var(--metal) 40px,var(--metal));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.4)}
+.head{display:flex;align-items:center;gap:14px;padding:2px 2px 8px}
+.plate{background:var(--plate);color:var(--plate-ink);border:1px solid #000;border-radius:3px;padding:6px 16px 7px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(255,255,255,.1);font-size:26px;font-weight:600;letter-spacing:.03em;
+  font-stretch:condensed;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.orologio{width:54px;height:54px;flex:none}
+.spacer{flex:1}
+.ind{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#C9CFC9;min-width:64px;text-align:center;line-height:1.1}
+.lamp{width:18px;height:18px;border-radius:50%;background:#3E4540;border:2px solid #1A1D1B;box-shadow:inset 0 -2px 3px rgba(0,0,0,.4)}
+.lamp.g{background:var(--lamp-green);box-shadow:0 0 10px var(--lamp-green)}
+.lamp.r{background:var(--lamp-red);box-shadow:0 0 10px var(--lamp-red)}
+.lamp.a{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.fungo-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:#E6E3DA;text-align:center;line-height:1.1;width:76px}
+.fungo{--p:0;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;touch-action:none;position:relative;
+  background:radial-gradient(circle at 40% 35%,#FF6A55,#C5200F 55%,#8A1409);box-shadow:0 0 0 4px #1A1D1B,0 0 0 5px #555,0 3px 6px rgba(0,0,0,.5)}
+.fungo::before{content:"";position:absolute;inset:-9px;border-radius:50%;
+  background:conic-gradient(var(--amber) calc(var(--p)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px)}
+.fungo.grigio{background:radial-gradient(circle at 40% 35%,#EDEBE3,#A9A69D 60%,#77746C)}
+.fungo:active{transform:translateY(1px)}
+.fungo:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+.iconbtn{width:44px;height:44px;border-radius:8px;border:1px solid #1A1D1B;background:var(--metal-lo);color:#DAD7CE;display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:22px;height:22px}
+
+.mosaico{position:relative;flex:1;min-height:0;border-radius:4px;background:#2A2E2C;border:2px solid #0E100F;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 3px 8px rgba(0,0,0,.25);overflow:hidden}
+.mosaico svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.tile-hit{fill:rgba(0,0,0,0);cursor:pointer}
+body.ro .tile-hit,body.nolink .tile-hit{cursor:default}
+.stale{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;
+  background:repeating-linear-gradient(135deg,rgba(20,24,22,.72) 0 18px,rgba(90,24,16,.72) 18px 36px)}
+.stale b{display:block;font-size:26px;margin-bottom:6px}
+.stale span{font-size:16px}
+body.nolink .stale{display:grid}
+
+.foot{display:flex;gap:10px;align-items:stretch;padding-top:8px}
+.display{flex:1;min-width:0;background:#0C0E0D;color:var(--amber);border:1px solid #000;border-radius:3px;padding:8px 14px;font-size:19px;
+  letter-spacing:.03em;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;min-height:44px}
+.display.bad{color:var(--lamp-red)}
+.tasto{min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid #000;cursor:pointer;font-size:15px;font-weight:600;color:#EEEBE1;
+  background:linear-gradient(#2A2E2B,#161916);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #0A0B0A;touch-action:none;position:relative;overflow:hidden}
+.tasto::after{content:"";position:absolute;inset:0;background:rgba(255,180,58,.35);transform:scaleX(var(--p,0));transform-origin:left}
+.tasto:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.tasto:disabled{opacity:.45;cursor:not-allowed}
+body.ro .cs, body.ro .foot .tasto{display:none!important}
+.tasto.cons-in{background:linear-gradient(#8A5A00,#5A3A00);color:#FFE7B0}
+.tasto.cons-wait{color:var(--amber)}
+.tasto.cons-ok{background:linear-gradient(#1F6B3E,#124327);color:#DFFBE9}
+.tasto.cons-given{color:#A9C8FF}
+body.nolink .needs-link{opacity:.45;pointer-events:none}
+@keyframes blink{50%{opacity:.2}}
+.blink{animation:blink .9s steps(2,start) infinite}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+
+/* ---------- regolatore di manovra ---------- */
+.reg{position:absolute;top:10px;right:10px;bottom:10px;width:min(270px,40vw);z-index:3;display:flex;flex-direction:column;gap:10px;
+  padding:12px;border-radius:10px;background:linear-gradient(180deg,var(--metal-hi),var(--metal) 60px);border:2px solid #151816;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.reg[hidden]{display:none}
+.reg.sx{right:auto;left:10px}
+.reg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.reg-head small{display:block;font-size:12px;color:#C9CFC9}
+.reg-head b{display:block;font-size:22px;line-height:1.1;color:var(--plate-ink)}
+.reg-x{width:40px;height:40px;border-radius:8px;border:1px solid #111;background:var(--metal-lo);color:#DAD7CE;font-size:18px;cursor:pointer}
+.reg-disp{background:#0C0E0D;border:1px solid #000;border-radius:3px;padding:6px 12px;display:flex;align-items:baseline;justify-content:space-between;box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.reg-disp span{font-size:36px;font-weight:700;color:var(--amber)}
+.reg-disp small{font-size:13px;color:#9EA59F}
+.reg-body{flex:1;min-height:0;display:flex;gap:12px}
+.leva{position:relative;width:78px;flex:none;border-radius:8px;background:#151816;border:1px solid #000;touch-action:none;cursor:ns-resize;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
+.leva-tacche{position:absolute;inset:10px 0;background:repeating-linear-gradient(0deg,transparent 0 calc(10% - 2px),#4A514B calc(10% - 2px) 10%);margin:0 12px}
+.leva-fill{position:absolute;left:34px;right:34px;bottom:10px;background:var(--amber);border-radius:4px;box-shadow:0 0 8px var(--amber)}
+.leva-pomo{position:absolute;left:6px;right:6px;height:34px;border-radius:6px;transform:translateY(50%);
+  background:linear-gradient(#E9E6DC,#A9A69D);border:1px solid #333;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 #fff}
+.reg-tasti{flex:1;display:flex;flex-direction:column;gap:8px}
+.rt{flex:1;min-height:48px;border-radius:8px;border:1px solid #000;background:linear-gradient(#2A2E2B,#161916);color:#EEEBE1;font-size:20px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #0A0B0A}
+.rt:active{transform:translateY(1px)}
+.rt.dir{font-size:17px}
+.rt .lamp{width:14px;height:14px}
+.reg-nome{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;min-width:0}
+.reg-nome b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.mosaico .reg svg.rt-face{position:static;inset:auto;flex:none;width:100%;height:auto;aspect-ratio:200/290;max-height:62vh;display:none;touch-action:none;user-select:none}
+.reg.rt3{overflow:auto}
+.mosaico .reg.rt3 svg.rt-face{display:block}
+.reg.rt3 .reg-body,.reg.rt3 .reg-disp{display:none}
+.reg-fn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.reg-fn button{min-height:40px;border-radius:6px;border:1px solid #000;background:#1E2320;color:#C9CFC9;font-size:15px;font-weight:600;cursor:pointer}
+.reg-fn button[aria-pressed="true"]{background:#5A3A00;color:#FFE7B0}
+.reg-stop{min-height:64px;border:0;border-radius:10px;cursor:pointer;font-size:24px;font-weight:700;color:#fff;
+  background:radial-gradient(circle at 40% 30%,#FF6A55,#C5200F 60%,#8A1409);box-shadow:0 3px 0 #4A0A04}
+.reg-stop:active{transform:translateY(2px);box-shadow:0 1px 0 #4A0A04}
+.reg-nota{margin:0;font-size:13px;color:#FFD27A;min-height:1em;line-height:1.3}
+body.nolink .reg .leva,body.nolink .reg .rt,body.nolink .reg .reg-fn{opacity:.4;pointer-events:none}
+@media (max-width:760px){ .reg{width:min(250px,70vw)} .reg-disp span{font-size:28px} }
+
+/* ---------- dialoghi ---------- */
+dialog{border:1px solid var(--d-line);border-radius:14px;background:var(--d-bg);color:var(--d-ink);padding:18px 20px;max-width:min(560px,92vw);width:100%;max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(10,14,12,.55)}
+dialog h2{margin:0 0 10px;font-size:22px}
+dialog label{display:block;font-size:15px;color:var(--d-muted);margin:12px 0 5px}
+dialog input,dialog select{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid var(--d-edge);background:var(--d-key);color:var(--d-ink)}
+dialog p{font-size:17px;margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:54px;padding:10px 16px;border-radius:10px;border:1px solid var(--d-edge);background:var(--d-key);color:var(--d-ink);cursor:pointer;font-size:18px;font-weight:600;flex:1}
+.btn.primary{background:var(--d-ink);color:var(--d-bg);border-color:var(--d-ink)}
+.btn.warn{border-color:#C8321E;color:#C8321E}
+.btn[aria-pressed="true"]{background:var(--d-ink);color:var(--d-bg)}
+.seg{display:flex;gap:6px}
+.note{font-size:14px;color:var(--d-muted);margin-top:10px;line-height:1.4}
+
+.picker{position:fixed;inset:0;background:var(--room);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:5}
+body.picking .picker{display:flex}
+.picker h1{font-size:32px;margin:0 0 6px}
+.picker p{color:#B9BFB9;margin:0 0 20px;font-size:17px}
+.picker .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;width:min(900px,100%)}
+.picker .plate{max-width:none;text-align:left;font-size:22px}
+.picker .plate small{display:block;font-size:13px;color:#9EA59F;font-weight:400;margin-top:2px}
+
+@media (max-width:760px){
+  .banco{margin:0;border-radius:0;padding:6px}
+  .head{flex-wrap:wrap;gap:8px}
+  .plate{font-size:20px;max-width:60vw}
+  .orologio{width:40px;height:40px}
+  .ind{min-width:52px;font-size:11px}
+  .fungo-wrap{width:62px;font-size:11px}
+  .fungo{width:44px;height:44px}
+  .fungo::before{-webkit-mask:radial-gradient(circle,transparent 28px,#000 29px);mask:radial-gradient(circle,transparent 28px,#000 29px)}
+  .display{font-size:15px}
+}
+</style>
+</head>
+<body class="nolink">
+
+<div class="banco">
+  <header class="head">
+    <button class="plate" id="stationBtn" title="Tieni premuto per le impostazioni">Stazione</button>
+    <svg class="orologio" id="orologio" viewBox="-50 -50 100 100" aria-label="Orologio modello"></svg>
+    <div class="spacer"></div>
+    <div class="ind"><span class="lamp" id="lRete"></span><span id="tRete">Rete</span></div>
+    <div class="ind cs"><span class="lamp" id="lTens"></span><span id="tTens">Tensione</span></div>
+    <div class="fungo-wrap cs"><button class="fungo needs-link" id="altStazione" data-hold="1200" aria-label="Alt stazione, tenere premuto"></button><span>Alt stazione</span></div>
+    <div class="fungo-wrap cs" id="wRiapri" style="display:none"><button class="fungo grigio needs-link" id="riapri" data-hold="800" aria-label="Riapri stazione, tenere premuto"></button><span>Riapri</span></div>
+    <div class="fungo-wrap cs"><button class="fungo needs-link" id="altGenerale" data-hold="2000" aria-label="Alt generale, tenere premuto due secondi"></button><span>Alt generale</span></div>
+    <button class="iconbtn" id="fsBtn" aria-label="Schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="iconbtn cs" id="setBtn" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  </header>
+
+  <section class="mosaico" id="mosaico" aria-label="Quadro sinottico della stazione">
+    <svg id="schema" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="stale" role="alert"><div><b id="staleTitle">Server non raggiungibile</b><span>Il quadro mostra l'ultimo stato noto. I comandi sono disattivati.</span></div></div>
+    <aside class="reg" id="reg" hidden aria-label="Regolatore di manovra">
+      <div class="reg-head"><button class="reg-nome" id="regCambia" title="Cambia loco"><small>Manovra · cambia loco</small><b id="regNome">Loco</b></button><div style="display:flex;gap:6px"><button class="reg-x" id="regLato" aria-label="Sposta il regolatore sull'altro lato">⇆</button><button class="reg-x" id="regChiudi" aria-label="Chiudi il regolatore">✕</button></div></div>
+      <div class="reg-disp"><span id="regV">0</span><small id="regMax">max 0</small></div>
+      <div class="reg-body">
+        <div class="leva" id="leva" role="slider" tabindex="0" aria-label="Velocità" aria-valuemin="0">
+          <div class="leva-tacche"></div><div class="leva-fill" id="levaFill"></div><div class="leva-pomo" id="levaPomo"></div>
+        </div>
+        <div class="reg-tasti">
+          <button class="rt" id="regPiu" aria-label="Più veloce">+</button>
+          <button class="rt" id="regMeno" aria-label="Più piano">−</button>
+          <button class="rt dir" id="regDir">Avanti</button>
+          <button class="rt" id="regLuci"><span class="lamp" id="regLuciL"></span>Luci</button>
+        </div>
+      </div>
+      <svg class="rt-face" id="rtFace" viewBox="0 0 200 290" role="group" aria-label="Regolatore a manopola"></svg>
+      <div class="reg-fn" id="regFn"></div>
+      <button class="reg-stop" id="regStop">Ferma</button>
+      <p class="reg-nota" id="regNota"></p>
+    </aside>
+  </section>
+
+  <footer class="foot">
+    <div class="display" id="display" role="status" aria-live="polite">Pronto</div>
+    <span id="consensi" style="display:contents"></span>
+    <span id="macros" style="display:contents"></span>
+    <button class="tasto" id="annulla" style="display:none">Annulla itinerario</button>
+    <button class="tasto cs needs-link" id="btnManovra">Manovra</button>
+  </footer>
+</div>
+
+<div class="picker" id="picker">
+  <h1>Scegli la stazione</h1>
+  <p>Questo tablet mostrerà solo il quadro della stazione scelta.</p>
+  <div class="grid" id="pickerKeys"></div>
+</div>
+
+<dialog id="dlgCtl"><h2 id="ctlTitle"></h2><div id="ctlBody"></div><div class="row" id="ctlActions"></div></dialog>
+
+<dialog id="dlgSettings">
+  <h2>Impostazioni del banco</h2>
+  <div id="pinBox" style="display:none"><label for="pinIn">PIN capostazione</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="off"></div>
+  <div id="setBox">
+    <label for="selStation">Posto o stazione di questo tablet</label><select id="selStation"></select>
+    <label>Ruolo</label>
+    <div class="seg" id="segRole"><button class="btn" data-v="capostazione" type="button">Capostazione</button><button class="btn" data-v="pubblico" type="button">Sola lettura</button></div>
+    <label>Regolatore di manovra</label>
+    <div class="seg" id="segReg"><button class="btn" data-v="leva" type="button">Leva a scorrimento</button><button class="btn" data-v="manopola" type="button">Manopola</button></div>
+    <label>Consensi di linea</label><div id="consBox"></div>
+    <label for="inCtrl">Control code Rocrail</label><input id="inCtrl" autocomplete="off" placeholder="vuoto se non impostato in Rocrail">
+    <label for="inSlave">Slave code Rocrail</label><input id="inSlave" autocomplete="off">
+    <div id="demoBox" style="display:none"><label>Demo</label>
+      <div class="row" style="margin-top:0"><button class="btn warn" id="btnKill" type="button">Simula caduta del server</button><button class="btn" id="btnRevive" type="button">Riaccendi il server</button></div></div>
+    <p class="note">I codici vengono aggiunti a ogni comando, come fa Rocweb. La protezione vera la fa Rocrail con il suo control code.</p>
+  </div>
+  <div class="row"><button class="btn primary" id="btnSave" type="button">Salva</button><button class="btn" id="btnClose" type="button">Chiudi</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ======================================================================
+   BANCO DI STAZIONE per Rocrail — quadro sinottico stile FS
+   Copiate questo file in C:\Rocrail\web e aprite
+   http://<pc-rocrail>/banco.html?stazione=Crespellano
+   ====================================================================== */
+const CONFIG = {
+  pin: "",                 // PIN per passare da sola lettura a capostazione ("" = nessun PIN)
+  plChiuso: "turnout",     // stato Rocrail che significa "barriere abbassate" (l'altro è "straight")
+  // nomi da mostrare per i moduli che in Rocrail hanno una sigla
+  nomi: { "CAS":"Casalecchio", "BAZ":"Bazzano", "SAV":"Savignano", "MUF":"Muffa", "CRE":"Crespellano" },
+  // posti di movimento: quali stazioni comanda ogni tablet (aprite banco.html?posto=Bazzano)
+  posti: {
+    "Casalecchio": ["Casalecchio"],
+    "Crespellano": ["Crespellano", "Muffa"],
+    "Bazzano":     ["Bazzano", "Savignano", "Bivio"],
+    "Vignola":     ["Vignola"]
+  },
+  // consensi di linea: per ogni coppia di posti, chi manda un treno verso l'altro deve chiedergli il consenso
+  // (vale nei due sensi). Si inseriscono e disinseriscono dalle impostazioni del banco.
+  consensi: [
+    ["Casalecchio", "Crespellano"],
+    ["Crespellano", "Bazzano"],
+    ["Bazzano", "Vignola"]
+  ],
+  // targhe della linea: se una stazione vicina finisce sul lato sbagliato, indicate il connettore giusto
+  // es. { "Bivio>Savignano": "BLB_tk2" }  (stazione del tablet > stazione vicina : id del connettore in Rocview)
+  targhe: {},
+  heartbeatSec: 10,
+  staleSec: 30,
+  confirmSec: 4,
+  forceDemo: false         // /*FORCE_DEMO*/
+};
+const DEMO_PLAN_XML = `<plan title="FER Layout"><zlevellist><zlevel z="1" title="CAS" modviewx="1" modviewy="2" modviewcx="11" modviewcy="3" /><zlevel z="2" title="Crespellano" modviewx="18" modviewy="2" modviewcx="13" modviewcy="3" /><zlevel z="3" title="Muffa" modviewx="33" modviewy="2" modviewcx="7" modviewcy="2" /><zlevel z="4" title="BAZ" modviewx="41" modviewy="0" modviewcx="14" modviewcy="3" /><zlevel z="5" title="SAV" modviewx="60" modviewy="2" modviewcx="5" modviewcy="6" /><zlevel z="6" title="Bivio" modviewx="49" modviewy="7" modviewcx="11" modviewcy="7" /><zlevel z="7" title="Vignola" modviewx="40" modviewy="7" modviewcx="9" modviewcy="4" /><zlevel z="8" title="Consensi" modviewx="1" modviewy="16" modviewcx="7" modviewcy="2" /></zlevellist><tklist><tk id="CAS_tk1" type="buffer" x="0" y="2" z="1" ori="east" /><tk id="CAS_tk2" type="buffer" x="0" y="3" z="1" ori="east" /><tk id="CAS_tk4" type="straight" x="10" y="1" z="1" ori="west" blockid="CAS_est" sensorid="CAS_fb3" routeids="[CAS_bk1-]-[CAS_est+],[CAS_est+]-[CAS_bk1-],[CAS_est+]-[CAS_bk2-],[CAS_bk2-]-[CAS_est+],CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><tk id="CAS_tk5" type="connector" x="16" y="1" z="1" ori="west" sensorid="CAS_fb3" routeids="CAS_est-e,e-CAS_est" /><tk id="CAS_1ttk1" type="buffer" x="0" y="4" z="1" ori="east" sensorid="CAS_fb6" /><tk id="CAS_1tk2" type="buffer" x="0" y="5" z="1" ori="east" sensorid="CAS_fb5" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><tk id="CAS_1tk3" type="straight" x="1" y="2" z="1" ori="west" /><tk id="CAS_1tk4" type="straight" x="1" y="3" z="1" ori="east" /><tk id="CAS_1tk5" type="straight" x="3" y="2" z="1" ori="west" /><tk id="CAS_1tk6" type="straight" x="3" y="3" z="1" ori="east" /><tk id="CAS_1ttk10" type="straight" x="4" y="5" z="1" ori="east" sensorid="CAS_fb5" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><tk id="CAS_1ttk14" type="straight" x="6" y="5" z="1" ori="east" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><tk id="CAS_1ttk15" type="straight" x="5" y="3" z="1" ori="east" /><tk id="CAS_1ttk16" type="straight" x="7" y="3" z="1" ori="west" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><tk id="CAS_1tk17" type="straight" x="4" y="2" z="1" ori="west" /><tk id="CAS_1tk18" type="straight" x="5" y="2" z="1" ori="east" blockid="CAS_bk2" sensorid="CAS_fb2" routeids="[CAS_bk2-]-[CAS_est+],[CAS_est+]-[CAS_bk2-]" /><tk id="CAS_1tk21" type="buffer" x="5" y="1" z="1" ori="east" blockid="CAS_bk1" sensorid="CAS_fb1" routeids="[CAS_bk1-]-[CAS_est+],[CAS_est+]-[CAS_bk1-]" /><tk id="CAS_1tk23" type="curve" x="9" y="3" z="1" ori="south" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><tk id="CAS_1tk24" type="straight" x="8" y="3" z="1" ori="west" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><tk id="CAS_1tk25" type="straight" x="7" y="4" z="1" ori="west" /><tk id="CAS_1tk26" type="straight" x="8" y="5" z="1" ori="west" /><tk id="CAS_1tk28" type="straight" x="8" y="4" z="1" ori="west" /><tk id="CAS_1tk29" type="straight" x="10" y="4" z="1" ori="west" /><tk id="CAS_1tk30" type="straight" x="11" y="4" z="1" ori="west" /><tk id="CAS_1tk31" type="curve" x="7" y="6" z="1" ori="east" sensorid="CAS_fb4" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><tk id="CAS_1tk32" type="curve" x="9" y="5" z="1" ori="south" /><tk id="CAS_1tk34" type="buffer" x="11" y="6" z="1" ori="west" sensorid="CAS_fb4" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><tk id="CAS_1tk35" type="curve" x="14" y="4" z="1" ori="west" /><tk id="CAS_1tk36" type="straight" x="12" y="4" z="1" ori="west" /><tk id="CAS_1tk37" type="curve" x="13" y="5" z="1" ori="north" /><tk id="CAS_1tk38" type="curve" x="12" y="6" z="1" ori="north" /><tk id="CAS_1tk39" type="curve" x="12" y="8" z="1" ori="north" /><tk id="CAS_1tk40" type="straight" x="11" y="9" z="1" ori="north" /><tk id="CAS_1tk41" type="buffer" x="11" y="10" z="1" ori="south" /><tk id="CAS_1tk42" type="straight" x="13" y="4" z="1" ori="west" /><tk id="CAS_1tk43" type="curve" x="15" y="6" z="1" ori="west" /><tk id="CAS_1tk44" type="straight" x="14" y="7" z="1" ori="north" /><tk id="CAS_1tk45" type="curve" x="16" y="7" z="1" ori="west" /><tk id="CAS_1tk46" type="straight" x="16" y="8" z="1" ori="north" /><tk id="CAS_1tk47" type="straight" x="16" y="9" z="1" ori="north" /><tk id="CAS_1tk48" type="straight" x="15" y="8" z="1" ori="north" /><tk id="CAS_1tk50" type="straight" x="14" y="8" z="1" ori="north" /><tk id="CAS_1tk52" type="straight" x="13" y="9" z="1" ori="north" /><tk id="CAS_1tk54" type="straight" x="12" y="9" z="1" ori="north" /><tk id="CAS_1tk56" type="straight" x="12" y="10" z="1" ori="north" /><tk id="CAS_1tk59" type="straight" x="16" y="10" z="1" ori="north" /><tk id="CAS_1tk60" type="buffer" x="12" y="11" z="1" ori="south" /><tk id="CAS_1tk61" type="buffer" x="13" y="11" z="1" ori="south" /><tk id="CAS_1tk62" type="straight" x="13" y="10" z="1" ori="north" /><tk id="CAS_1tk63" type="buffer" x="14" y="9" z="1" ori="south" /><tk id="CAS_1tk64" type="buffer" x="15" y="9" z="1" ori="south" /><tk id="CAS_1tk65" type="buffer" x="16" y="11" z="1" ori="south" /><tk id="CAS_1tk66" type="straight" x="15" y="1" z="1" ori="west" sensorid="CAS_fb3" routeids="CAS_est-e,e-CAS_est" /><tk id="CAS_1tk53" type="straight" x="11" y="8" z="1" ori="north" /><tk id="CAS_tk2319230" type="curve" x="12" y="7" z="1" ori="south" /><tk id="CAS_tk32492309" type="curve" x="11" y="7" z="1" ori="north" /><tk id="CAS_TK329423" type="straight" x="13" y="7" z="1" ori="north" /><tk id="CRE_tk1" type="connector" x="0" y="1" z="2" ori="east" blockid="CRE_fb1" sensorid="CRE_fb1" routeids="CRE_OVEST-w,w-CRE_OVEST" /><tk id="CRE_tk2" type="connector" x="14" y="1" z="2" ori="west" sensorid="CRE_fb2" routeids="e-CRE_EST,CRE_EST-e" /><tk id="CRE_tk3" type="curve" x="9" y="2" z="2" ori="south" blockid="CRE_BIN2" routeids="[CRE_EST-]-[CRE_BIN2-],[CRE_BIN2-]-[CRE_EST-]" /><tk id="tk4" type="buffer" x="2" y="2" z="2" ori="east" /><tk id="CRE_tk532423" type="dir" x="5" y="2" z="2" ori="west" blockid="CRE_BIN2" sensorid="CRE_fb4" routeids="[CRE_OVEST-]-[CRE_BIN2+],[CRE_BIN2+]-[CRE_OVEST-]" /><tk id="CRE_tk6432432" type="dir" x="8" y="1" z="2" ori="east" blockid="CRE_BIN1" sensorid="CRE_fb3" routeids="[CRE_OVEST-]-[CRE_BIN2+],[CRE_BIN2+]-[CRE_OVEST-]" /><tk id="MUF_tk1" type="connector" x="0" y="1" z="3" ori="east" sensorid="MUF_fb1" routeids="MUF-o,o-MUF" /><tk id="MUF_tk2" type="connector" x="7" y="1" z="3" ori="west" sensorid="MUF_fb1" routeids="MUF-e,e-MUF" /><tk id="muf_tk4" type="straight" x="6" y="1" z="3" ori="west" sensorid="MUF_fb1" routeids="MUF-o,o-MUF" /><tk id="muf_tk5" type="straight" x="2" y="1" z="3" ori="west" sensorid="MUF_fb1" routeids="MUF-o,o-MUF" /><tk id="BAZ_tk1" type="connector" x="0" y="3" z="4" ori="east" routeids="BAZ_OVEST-o,o-BAZ_OVEST" /><tk id="BAZ_tk2" type="curve" x="5" y="4" z="4" ori="east" blockid="BAZ_BIN2" routeids="[BAZ_OVEST-]-[BAZ_BIN2+],[BAZ_BIN2+]-[BAZ_OVEST-]" /><tk id="BAZ_tk3" type="curve" x="11" y="4" z="4" ori="south" blockid="BAZ_BIN2" routeids="[BAZ_EST+]-[BAZ_BIN2-],[BAZ_BIN2-]-[BAZ_EST+]" /><tk id="BAZ_tk4" type="connector" x="18" y="3" z="4" ori="west" routeids="BAZ_EST-e,e-BAZ_EST" /><tk id="BAZ_tk5" type="straight" x="14" y="3" z="4" ori="west" blockid="BAZ_EST" routeids="[BAZ_BIN1-]-[BAZ_EST+],[BAZ_EST+]-[BAZ_BIN1-],[BAZ_EST+]-[BAZ_BIN2-],[BAZ_BIN2-]-[BAZ_EST+]" /><tk id="baztk1" type="buffer" x="4" y="2" z="4" ori="east" /><tk id="baztk2" type="straight" x="5" y="2" z="4" ori="west" /><tk id="baztk3" type="straight" x="7" y="2" z="4" ori="west" /><tk id="tk4565346534" type="buffer" x="8" y="2" z="4" ori="west" /><tk id="tk5523452345234" type="curve" x="6" y="5" z="4" ori="east" /><tk id="tk6345624366" type="curve" x="10" y="6" z="4" ori="east" /><tk id="tk723453452453" type="straight" x="11" y="6" z="4" ori="west" /><tk id="tk83423423423423" type="buffer" x="12" y="6" z="4" ori="west" /><tk id="baz_tk9" type="curve" x="12" y="5" z="4" ori="south" /><tk id="baztk12" type="straight" x="12" y="4" z="4" ori="south" /><tk id="BAZtk12" type="buffer" x="11" y="2" z="4" ori="east" /><tk id="BAZ_TK32232" type="straight" x="12" y="2" z="4" ori="west" /><tk id="BZtk14" type="curve" x="14" y="2" z="4" ori="south" /><tk id="tk15" type="straight" x="15" y="1" z="4" ori="west" /><tk id="tk16" type="buffer" x="16" y="1" z="4" ori="west" /><tk id="tk17" type="buffer" x="12" y="1" z="4" ori="east" /><tk id="tk18523452345" type="straight" x="13" y="1" z="4" ori="west" /><tk id="BAZ_tk2050657071" type="dir" x="7" y="3" z="4" ori="east" blockid="BAZ_BIN1" sensorid="BAZ_fb2" routeids="[BAZ_OVEST-]-[BAZ_BIN2+],[BAZ_BIN2+]-[BAZ_OVEST-]" /><tk id="BAZ_tk2050657072" type="dir" x="10" y="4" z="4" ori="west" blockid="BAZ_BIN2" sensorid="BAZ_fb3" routeids="[BAZ_OVEST-]-[BAZ_BIN2+],[BAZ_BIN2+]-[BAZ_OVEST-]" /><tk id="BAZ_tk2050657073" type="straight" x="11" y="5" z="4" ori="west" /><tk id="SAV_tk1" type="connector" x="0" y="1" z="5" ori="east" routeids="SAV-o,o-SAV" /><tk id="SAV_tk2" type="curve" x="4" y="1" z="5" ori="west" routeids="SAV-o,o-SAV" /><tk id="SAV_tk3" type="straight" x="2" y="1" z="5" ori="west" routeids="SAV-o,o-SAV" /><tk id="SAV_tk4" type="connector" x="0" y="6" z="5" ori="east" routeids="SAV-e,e-SAV" /><tk id="SAV_" type="straight" x="1" y="1" z="5" ori="west" routeids="SAV-o,o-SAV" /><tk id="SAV_tk5" type="straight" x="3" y="1" z="5" ori="west" routeids="SAV-o,o-SAV" /><tk id="SAV_tk6" type="straight" x="4" y="3" z="5" ori="south" routeids="SAV-o,o-SAV" /><tk id="SAV_tk623423" type="straight" x="4" y="4" z="5" ori="north" /><tk id="SAV_tk623949230" type="straight" x="4" y="5" z="5" ori="north" /><tk id="BLB_tk1" type="connector" x="0" y="1" z="6" ori="east" /><tk id="BLB_tk2" type="connector" x="10" y="1" z="6" ori="west" /><tk id="BLB_tk3" type="connector" x="0" y="5" z="6" ori="east" /><tk id="BLB_tk11" type="straight" x="1" y="5" z="6" ori="west" /><tk id="BLB_tk12" type="straight" x="2" y="5" z="6" ori="west" /><tk id="BLB_tk13" type="straight" x="3" y="5" z="6" ori="west" /><tk id="BLB_tk14" type="straight" x="4" y="5" z="6" ori="west" /><tk id="VGN_tk1" type="connector" x="8" y="1" z="7" ori="west" /><tk id="tk2" type="curve" x="4" y="2" z="7" ori="south" routeids="[VGN_BIN1-]-[VGN_OVEST-],[VGN_OVEST-]-[VGN_BIN1-]" /><tk id="VGN_tk3" type="buffer" x="0" y="2" z="7" ori="east" blockid="VGN_BIN1" /><tk id="VGN_tk4" type="buffer" x="0" y="1" z="7" ori="east" blockid="VGN_BIN2" /></tklist><swlist><sw id="CAS_sw1" type="left" x="9" y="1" z="1" ori="west" state="turnout" dir="false" routeids="[CAS_bk1-]-[CAS_est+],[CAS_est+]-[CAS_bk1-],[CAS_est+]-[CAS_bk2-],[CAS_bk2-]-[CAS_est+],CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><sw id="CAS_sw4" type="right" x="2" y="2" z="1" ori="west" state="straight" dir="true" /><sw id="CAS_sw2" type="right" x="2" y="3" z="1" ori="east" state="straight" dir="true" /><sw id="CAS_sw3" type="right" x="4" y="3" z="1" ori="west" state="straight" dir="true" /><sw id="CAS_sw5" type="left" x="5" y="5" z="1" ori="east" state="straight" dir="false" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><sw id="CAS_sw6" type="left" x="6" y="3" z="1" ori="west" state="straight" dir="false" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><sw id="CAS_sw7" type="left" x="6" y="4" z="1" ori="east" state="straight" dir="false" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><sw id="CAS_sw8" type="left" x="5" y="4" z="1" ori="west" state="straight" dir="false" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><sw id="CAS_sw9" type="right" x="4" y="4" z="1" ori="east" state="straight" dir="true" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><sw id="CAS_sw10" type="right" x="9" y="2" z="1" ori="south" state="turnout" dir="true" routeids="[CAS_bk2-]-[CAS_est+],[CAS_est+]-[CAS_bk2-],CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><sw id="CAS_sw11" type="right" x="7" y="5" z="1" ori="west" state="straight" dir="true" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><sw id="CAS_sw12" type="left" x="9" y="4" z="1" ori="west" state="straight" dir="false" /><sw id="CAS_sw14" type="right" x="13" y="6" z="1" ori="south" state="straight" dir="true" /><sw id="CAS_sw15" type="right" x="13" y="8" z="1" ori="south" state="straight" dir="true" /><sw id="CAS_sw16" type="left" x="15" y="7" z="1" ori="north" state="turnout" dir="false" /><sw id="CAS_sw17" type="right" x="14" y="5" z="1" ori="south" state="straight" dir="true" /><sw id="CAS_sw18" type="left" x="14" y="6" z="1" ori="north" state="turnout" dir="false" /><sw id="CRE_sw1" type="right" x="4" y="1" z="2" ori="west" state="straight" dir="true" routeids="[CRE_OVEST-]-[CRE_BIN1+],[CRE_OVEST-]-[CRE_BIN2+],[CRE_BIN1+]-[CRE_OVEST-],[CRE_BIN2+]-[CRE_OVEST-]" /><sw id="CRE_sw2" type="right" x="4" y="2" z="2" ori="east" state="straight" dir="true" routeids="[CRE_OVEST-]-[CRE_BIN2+],[CRE_BIN2+]-[CRE_OVEST-]" /><sw id="CRE_sw3" type="left" x="9" y="1" z="2" ori="west" state="straight" dir="false" routeids="[CRE_BIN1-]-[CRE_EST-],[CRE_EST-]-[CRE_BIN1-],[CRE_EST-]-[CRE_BIN2-],[CRE_BIN2-]-[CRE_EST-]" /><sw id="CRE_PL1" type="accessory" x="10" y="1" z="2" ori="west" state="turnout" dir="false" blockid="CRE_EST" routeids="e-CRE_EST,CRE_EST-e" /><sw id="MUF_PL1" type="accessory" x="1" y="1" z="3" ori="west" state="straight" dir="false" /><sw id="BAZ_PL1" type="accessory" x="4" y="3" z="4" ori="west" state="turnout" dir="false" blockid="BAZ_OVEST" routeids="[BAZ_OVEST-]-[BAZ_BIN1+],[BAZ_OVEST-]-[BAZ_BIN2+],[BAZ_BIN1+]-[BAZ_OVEST-],[BAZ_BIN2+]-[BAZ_OVEST-]" /><sw id="BAZ_sw1" type="right" x="5" y="3" z="4" ori="west" state="straight" dir="true" routeids="[BAZ_OVEST-]-[BAZ_BIN1+],[BAZ_OVEST-]-[BAZ_BIN2+],[BAZ_BIN1+]-[BAZ_OVEST-],[BAZ_BIN2+]-[BAZ_OVEST-]" /><sw id="BAZ_sw2" type="left" x="11" y="3" z="4" ori="west" state="straight" dir="false" routeids="[BAZ_BIN1-]-[BAZ_EST+],[BAZ_EST+]-[BAZ_BIN1-],[BAZ_EST+]-[BAZ_BIN2-],[BAZ_BIN2-]-[BAZ_EST+]" /><sw id="BAZ_sw3" type="right" x="6" y="3" z="4" ori="east" state="straight" dir="true" /><sw id="BAZ_sw4" type="right" x="6" y="2" z="4" ori="west" state="straight" dir="true" /><sw id="BAZ_sw5" type="right" x="6" y="4" z="4" ori="west" state="straight" dir="true" /><sw id="BAZ_sw6" type="right" x="10" y="5" z="4" ori="west" state="straight" dir="true" /><sw id="BAZ_sw7" type="left" x="12" y="3" z="4" ori="west" state="straight" dir="false" /><sw id="BAZ_sw8" type="left" x="13" y="3" z="4" ori="east" state="straight" dir="false" /><sw id="BAZ_sw9" type="left" x="13" y="2" z="4" ori="west" state="straight" dir="false" /><sw id="BAZ_sw10" type="left" x="14" y="1" z="4" ori="west" state="straight" dir="false" /><sw id="BLB_sw1" type="left" x="5" y="1" z="6" ori="west" state="straight" dir="false" /><sw id="VGN_sw1" type="left" x="4" y="1" z="7" ori="west" state="turnout" dir="false" routeids="[VGN_BIN1-]-[VGN_OVEST-],[VGN_OVEST-]-[VGN_BIN2-],[VGN_OVEST-]-[VGN_BIN1-],[VGN_BIN2-]-[VGN_OVEST-]" /></swlist><sglist><sg id="CAS_sg1" x="11" y="1" z="1" ori="west" signal="main" type="semaphore" aspects="2" state="red" aspect="0" blockid="CAS_est" /><sg id="BLB_sg1" x="4" y="1" z="6" ori="east" signal="main" type="semaphore" aspects="3" state="red" aspect="0" /><sg id="BLB_sg2" x="6" y="1" z="6" ori="west" signal="main" type="semaphore" aspects="9" state="red" aspect="0" /><sg id="BLB_sg3" x="5" y="2" z="6" ori="south" signal="main" type="semaphore" aspects="3" state="green" aspect="0" /></sglist><bklist><bk id="CAS_bk1" x="7" y="1" z="1" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CAS_bk2" x="7" y="2" z="1" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CAS_est" x="12" y="1" z="1" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CAS_TRONCOMERCI" x="9" y="6" z="1" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CAS_bk5" x="1" y="5" z="1" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CAS_bk4" x="1" y="4" z="1" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CRE_OVEST" x="2" y="1" z="2" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CRE_EST" x="11" y="1" z="2" ori="east" smallsymbol="true" len="0" state="open" /><bk id="CRE_BIN1" x="6" y="1" z="2" ori="west" smallsymbol="true" len="0" state="open" /><bk id="CRE_BIN2" x="6" y="2" z="2" ori="west" smallsymbol="true" len="0" state="open" /><bk id="MUF_BIN1" x="3" y="1" z="3" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BAZ_OVEST" x="2" y="3" z="4" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BAZ_BIN1" x="8" y="3" z="4" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BAZ_BIN2" x="8" y="4" z="4" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BAZ_EST" x="15" y="3" z="4" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BAZ_BIN3" x="8" y="5" z="4" ori="west" smallsymbol="true" len="0" state="open" /><bk id="SAV_BIN1" x="2" y="6" z="5" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BLB_OVEST" x="2" y="1" z="6" ori="east" smallsymbol="true" len="0" state="open" /><bk id="BLB_EST" x="7" y="1" z="6" ori="west" smallsymbol="true" len="0" state="open" /><bk id="BLB_SUD" x="5" y="3" z="6" ori="south" smallsymbol="true" len="0" state="open" /><bk id="VGN_OVEST" x="6" y="1" z="7" ori="east" smallsymbol="true" len="0" state="open" /><bk id="VGN_BIN1" x="1" y="2" z="7" ori="west" smallsymbol="true" len="0" state="open" /><bk id="VGN_BIN2" x="1" y="1" z="7" ori="west" smallsymbol="true" len="0" state="open" /></bklist><fblist><fb id="CAS_fb1" x="6" y="1" z="1" ori="west" curve="false" blockid="CAS_bk1" /><fb id="CAS_fb2" x="6" y="2" z="1" ori="east" curve="false" blockid="CAS_bk2" routeids="[CAS_bk2-]-[CAS_est+],[CAS_est+]-[CAS_bk2-]" /><fb id="CAS_fb3" x="14" y="1" z="1" ori="west" curve="false" blockid="CAS_est" routeids="CAS_est-e,e-CAS_est" /><fb id="CAS_fb4" x="8" y="6" z="1" ori="west" curve="false" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><fb id="CAS_fb5" x="3" y="5" z="1" ori="west" curve="false" routeids="CAS_TRONCO-CAS_bk5,CAS_bk5-CAS_TRONCO" /><fb id="CAS_fb6" x="3" y="4" z="1" ori="west" curve="false" routeids="CAS_bk4-CAS_est,CAS_est-CAS_bk4" /><fb id="CRE_fb1" x="1" y="1" z="2" ori="west" curve="false" blockid="CRE_OVEST" routeids="CRE_OVEST-w,w-CRE_OVEST" /><fb id="CRE_fb2" x="13" y="1" z="2" ori="west" curve="false" blockid="CRE_EST" routeids="e-CRE_EST,CRE_EST-e" /><fb id="CRE_fb3" x="5" y="1" z="2" ori="west" curve="false" blockid="CRE_BIN1" routeids="[CRE_OVEST-]-[CRE_BIN1+],[CRE_BIN1+]-[CRE_OVEST-]" /><fb id="CRE_fb4" x="8" y="2" z="2" ori="east" curve="false" blockid="CRE_BIN2" routeids="[CRE_EST-]-[CRE_BIN2-],[CRE_BIN2-]-[CRE_EST-]" /><fb id="CRE_fb5" x="3" y="2" z="2" ori="east" curve="false" /><fb id="MUF_fb1" x="5" y="1" z="3" ori="west" curve="false" routeids="MUF-o,o-MUF" /><fb id="BAZ_fb1" x="1" y="3" z="4" ori="west" curve="false" blockid="BAZ_OVEST" routeids="BAZ_OVEST-o,o-BAZ_OVEST" /><fb id="BAZ_fb2" x="10" y="3" z="4" ori="west" curve="false" blockid="BAZ_BIN1" routeids="[BAZ_OVEST-]-[BAZ_BIN1+],[BAZ_BIN1+]-[BAZ_OVEST-]" /><fb id="BAZ_fb3" x="7" y="4" z="4" ori="east" curve="false" blockid="BAZ_BIN2" routeids="[BAZ_OVEST-]-[BAZ_BIN2+],[BAZ_BIN2+]-[BAZ_OVEST-]" /><fb id="BAZ_fb4" x="17" y="3" z="4" ori="west" curve="false" blockid="BAZ_EST" routeids="BAZ_EST-e,e-BAZ_EST" /><fb id="fb1" x="7" y="5" z="4" ori="west" curve="false" /><fb id="SAV_fb1" x="4" y="2" z="5" ori="north" curve="false" routeids="SAV-o,o-SAV" /><fb id="SAV_fb2" x="4" y="6" z="5" ori="south" curve="true" routeids="SAV-o,o-SAV" /><fb id="SAV_fb3" x="1" y="6" z="5" ori="west" curve="false" routeids="SAV-e,e-SAV" /><fb id="BLB_fb1" x="1" y="1" z="6" ori="west" curve="false" /><fb id="BLB_fb2" x="9" y="1" z="6" ori="west" curve="false" /><fb id="BLB_fb3" x="5" y="5" z="6" ori="south" curve="true" /><fb id="VGN_fb1" x="5" y="1" z="7" ori="east" curve="false" routeids="[VGN_BIN1-]-[VGN_OVEST-],[VGN_OVEST-]-[VGN_BIN2-],[VGN_OVEST-]-[VGN_BIN1-],[VGN_BIN2-]-[VGN_OVEST-]" /><fb id="VGN_fb2" x="3" y="2" z="7" ori="east" curve="false" routeids="[VGN_BIN1-]-[VGN_OVEST-],[VGN_OVEST-]-[VGN_BIN1-]" /><fb id="VGN_fb3" x="3" y="1" z="7" ori="west" curve="false" routeids="[VGN_OVEST-]-[VGN_BIN2-],[VGN_BIN2-]-[VGN_OVEST-]" /></fblist><colist><co id="CAS_coponte" x="14" y="10" z="1" state="off" /><co id="CRE_co1" x="9" y="0" z="2" state="off" /><co id="CRE_co2" x="11" y="0" z="2" state="off" /><co id="MUF_co1" x="2" y="0" z="3" state="off" /><co id="MUF_co2" x="5" y="0" z="3" state="off" /><co id="BAZ_co1" x="0" y="1" z="4" state="off" /><co id="BAZ_co2" x="1" y="1" z="4" state="off" /><co id="BAZ_co3" x="14" y="6" z="4" state="off" /><co id="BAZ_co4" x="14" y="5" z="4" state="off" /><co id="VGN_CO1" x="8" y="0" z="7" state="off" ori="east" /><co id="CONS_ATTIVO" x="0" y="0" z="8" desc="Consensi di linea inseriti" state="on" /><co id="CONS_CASALECCHIO_CRESPELLANO_RIC" x="1" y="0" z="8" desc="Casalecchio chiede consenso a Crespellano" state="off" /><co id="CONS_CASALECCHIO_CRESPELLANO_OK" x="2" y="0" z="8" desc="Crespellano concede consenso a Casalecchio" state="off" /><co id="CONS_CRESPELLANO_CASALECCHIO_RIC" x="3" y="0" z="8" desc="Crespellano chiede consenso a Casalecchio" state="off" /><co id="CONS_CRESPELLANO_CASALECCHIO_OK" x="4" y="0" z="8" desc="Casalecchio concede consenso a Crespellano" state="off" /><co id="CONS_CRESPELLANO_BAZZANO_RIC" x="5" y="0" z="8" desc="Crespellano chiede consenso a Bazzano" state="off" /><co id="CONS_CRESPELLANO_BAZZANO_OK" x="6" y="0" z="8" desc="Bazzano concede consenso a Crespellano" state="off" /><co id="CONS_BAZZANO_CRESPELLANO_RIC" x="0" y="1" z="8" desc="Bazzano chiede consenso a Crespellano" state="off" /><co id="CONS_BAZZANO_CRESPELLANO_OK" x="1" y="1" z="8" desc="Crespellano concede consenso a Bazzano" state="off" /><co id="CONS_BAZZANO_VIGNOLA_RIC" x="2" y="1" z="8" desc="Bazzano chiede consenso a Vignola" state="off" /><co id="CONS_BAZZANO_VIGNOLA_OK" x="3" y="1" z="8" desc="Vignola concede consenso a Bazzano" state="off" /><co id="CONS_VIGNOLA_BAZZANO_RIC" x="4" y="1" z="8" desc="Vignola chiede consenso a Bazzano" state="off" /><co id="CONS_VIGNOLA_BAZZANO_OK" x="5" y="1" z="8" desc="Bazzano concede consenso a Vignola" state="off" /></colist><txlist><tx id="CAS_tx1" x="7" y="0" z="1" text="Casalecchio" ori="west" /><tx id="CAS_tx2" x="15" y="0" z="1" text="EST" ori="west" /><tx id="CAS_tx3" x="0" y="0" z="1" text="OVEST" ori="west" /><tx id="CAS_Text324" x="14" y="12" z="1" text="Deposito" ori="west" /><tx id="CAS_ponte" x="14" y="11" z="1" text="Ponte" ori="west" /><tx id="CRE_tx1" x="0" y="0" z="2" text="OVEST" ori="west" /><tx id="CRE_tx2" x="14" y="0" z="2" text="EST" ori="west" /><tx id="CRE_tx3" x="5" y="0" z="2" text="Crespellano" ori="west" /><tx id="MUF_tx1" x="0" y="0" z="3" text="OVEST" ori="west" /><tx id="MUF_tx2" x="7" y="0" z="3" text="EST" ori="west" /><tx id="MUF_tx3" x="3" y="0" z="3" text="Muffa" ori="west" /><tx id="BAZ_tx1" x="0" y="0" z="4" text="OVEST" ori="west" /><tx id="BAZ_tx2" x="15" y="0" z="4" text="EST" ori="west" /><tx id="BAZ_tx3" x="8" y="0" z="4" text="Bazzano" ori="west" /><tx id="BAZ_tx132432" x="15" y="6" z="4" text="Modo Manovra" ori="west" /><tx id="BAZ_tx123143232" x="15" y="5" z="4" text="Reset Deviatoi" ori="west" /><tx id="BAZ_TK3242332" x="14" y="4" z="4" text="OPERATIVI" ori="west" /><tx id="SAV_tx1" x="0" y="7" z="5" text="EST" ori="west" /><tx id="SAV_tx2" x="0" y="0" z="5" text="OVEST" ori="west" /><tx id="SAV_tx3" x="0" y="3" z="5" text="Savignano   Comune" ori="west" /><tx id="BLB_tx1" x="0" y="0" z="6" text="OVEST" ori="west" /><tx id="BLB_tx2" x="10" y="0" z="6" text="EST" ori="west" /><tx id="BLB_tx3" x="10" y="5" z="6" text="SUD" ori="west" /><tx id="BLB_tx4" x="4" y="0" z="6" text="BIVIO LE BASSE" ori="west" /><tx id="VGN_tx1" x="8" y="3" z="7" text="Ovest" ori="east" /><tx id="VGN_tx2" x="0" y="3" z="7" text="Est" ori="east" /><tx id="VGN_tx3" x="5" y="3" z="7" text="Vignola" ori="east" /><tx id="VGN_TX02312" x="7" y="0" z="7" text="DCC Linea Manovra" ori="east" /></txlist><stlist><st id="[CAS_bk1-]-[CAS_est+]" bka="CAS_bk1" bkb="CAS_est" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="CAS_sw1" cmd="straight" /></st><st id="[CAS_est+]-[CAS_bk1-]" bka="CAS_est" bkb="CAS_bk1" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="CAS_sw1" cmd="straight" /><swcmd id="CAS_sg1" cmd="green" /></st><st id="[CAS_est+]-[CAS_bk2-]" bka="CAS_est" bkb="CAS_bk2" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="CAS_sw1" cmd="turnout" /><swcmd id="CAS_sg1" cmd="red" /><swcmd id="CAS_sw10" cmd="turnout" /></st><st id="[CAS_bk2-]-[CAS_est+]" bka="CAS_bk2" bkb="CAS_est" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="CAS_sw1" cmd="turnout" /><swcmd id="CAS_sw10" cmd="turnout" /></st><st id="CAS_bk5-CAS_TRONCO" bka="CAS_bk5" bkb="CAS_TRONCOMERCI" bkaside="false" bkbside="true"><swcmd id="CAS_sw5" cmd="straight" /><swcmd id="CAS_sw11" cmd="turnout" /></st><st id="CAS_TRONCO-CAS_bk5" bka="CAS_TRONCOMERCI" bkb="CAS_bk5" bkaside="false" bkbside="true"><swcmd id="CAS_sw5" cmd="straight" /><swcmd id="CAS_sw11" cmd="turnout" /></st><st id="CAS_bk4-CAS_est" bka="CAS_bk4" bkb="CAS_est" bkaside="false" bkbside="true"><swcmd id="CAS_sw8" cmd="straight" /><swcmd id="CAS_sw9" cmd="straight" /><swcmd id="CAS_sw6" cmd="turnout" /><swcmd id="CAS_sw7" cmd="turnout" /><swcmd id="CAS_sw1" cmd="turnout" /><swcmd id="CAS_sw10" cmd="straight" /></st><st id="CAS_est-CAS_bk4" bka="CAS_est" bkb="CAS_bk4" bkaside="false" bkbside="true"><swcmd id="CAS_sw8" cmd="straight" /><swcmd id="CAS_sw9" cmd="straight" /><swcmd id="CAS_sw6" cmd="turnout" /><swcmd id="CAS_sw7" cmd="turnout" /><swcmd id="CAS_sw1" cmd="turnout" /><swcmd id="CAS_sw10" cmd="straight" /></st><st id="[CRE_OVEST-]-[CRE_BIN1+]" bka="CRE_OVEST" bkb="CRE_BIN1" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="CRE_sw1" cmd="straight" /></st><st id="[CRE_OVEST-]-[CRE_BIN2+]" bka="CRE_OVEST" bkb="CRE_BIN2" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="CRE_sw1" cmd="turnout" /><swcmd id="CRE_sw2" cmd="turnout" /></st><st id="[CRE_BIN1+]-[CRE_OVEST-]" bka="CRE_BIN1" bkb="CRE_OVEST" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="CRE_sw1" cmd="straight" /></st><st id="[CRE_BIN1-]-[CRE_EST-]" bka="CRE_BIN1" bkb="CRE_EST" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="CRE_sw3" cmd="straight" /><swcmd id="CRE_PL1" cmd="straight" /><swcmd id="MUF_PL1" cmd="straight" /></st><st id="[CRE_EST-]-[CRE_BIN1-]" bka="CRE_EST" bkb="CRE_BIN1" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="CRE_sw3" cmd="straight" /><swcmd id="CRE_PL1" cmd="turnout" /></st><st id="[CRE_EST-]-[CRE_BIN2-]" bka="CRE_EST" bkb="CRE_BIN2" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="CRE_sw3" cmd="turnout" /><swcmd id="CRE_PL1" cmd="turnout" /></st><st id="[CRE_BIN2+]-[CRE_OVEST-]" bka="CRE_BIN2" bkb="CRE_OVEST" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="CRE_sw2" cmd="turnout" /><swcmd id="CRE_sw1" cmd="turnout" /></st><st id="[CRE_BIN2-]-[CRE_EST-]" bka="CRE_BIN2" bkb="CRE_EST" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="CRE_sw3" cmd="turnout" /><swcmd id="CRE_PL1" cmd="straight" /><swcmd id="MUF_PL1" cmd="straight" /></st><st id="[BAZ_OVEST-]-[BAZ_BIN1+]" bka="BAZ_OVEST" bkb="BAZ_BIN1" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="BAZ_sw1" cmd="straight" /><swcmd id="BAZ_PL1" cmd="straight" /></st><st id="[BAZ_OVEST-]-[BAZ_BIN2+]" bka="BAZ_OVEST" bkb="BAZ_BIN2" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="BAZ_sw1" cmd="turnout" /><swcmd id="BAZ_PL1" cmd="turnout" /></st><st id="[BAZ_BIN1+]-[BAZ_OVEST-]" bka="BAZ_BIN1" bkb="BAZ_OVEST" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="BAZ_sw1" cmd="straight" /><swcmd id="BAZ_PL1" cmd="straight" /><swcmd id="BAZ_PL1" cmd="turnout" /></st><st id="[BAZ_BIN1-]-[BAZ_EST+]" bka="BAZ_BIN1" bkb="BAZ_EST" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="BAZ_sw2" cmd="straight" /></st><st id="[BAZ_EST+]-[BAZ_BIN1-]" bka="BAZ_EST" bkb="BAZ_BIN1" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="BAZ_sw2" cmd="straight" /></st><st id="[BAZ_EST+]-[BAZ_BIN2-]" bka="BAZ_EST" bkb="BAZ_BIN2" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="BAZ_sw2" cmd="turnout" /></st><st id="[BAZ_BIN2+]-[BAZ_OVEST-]" bka="BAZ_BIN2" bkb="BAZ_OVEST" bkaside="true" bkbside="false" desc="Generated by the router"><swcmd id="BAZ_sw1" cmd="turnout" /><swcmd id="BAZ_PL1" cmd="straight" /><swcmd id="BAZ_PL1" cmd="turnout" /></st><st id="[BAZ_BIN2-]-[BAZ_EST+]" bka="BAZ_BIN2" bkb="BAZ_EST" bkaside="false" bkbside="true" desc="Generated by the router"><swcmd id="BAZ_sw2" cmd="turnout" /></st><st id="BAZ_RESETSW" bkaside="false" bkbside="true"><swcmd id="BAZ_PL1" cmd="turnout" /><swcmd id="BAZ_sw1" cmd="straight" /><swcmd id="BAZ_sw10" cmd="straight" /><swcmd id="BAZ_sw2" cmd="straight" /><swcmd id="BAZ_sw3" cmd="straight" /><swcmd id="BAZ_sw4" cmd="straight" /><swcmd id="BAZ_sw5" cmd="straight" /><swcmd id="BAZ_sw6" cmd="straight" /><swcmd id="BAZ_sw7" cmd="straight" /><swcmd id="BAZ_sw8" cmd="straight" /><swcmd id="BAZ_sw9" cmd="straight" /><swcmd id="BLB_sw1" cmd="straight" /><swcmd id="CAS_sw1" cmd="straight" /><swcmd id="CRE_PL1" cmd="turnout" /><swcmd id="CRE_sw1" cmd="straight" /><swcmd id="CRE_sw2" cmd="straight" /><swcmd id="CRE_sw3" cmd="straight" /><swcmd id="MUF_PL1" cmd="turnout" /></st><st id="[VGN_BIN1-]-[VGN_OVEST-]" bka="VGN_BIN1" bkb="VGN_OVEST" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="VGN_sw1" cmd="turnout" /></st><st id="[VGN_OVEST-]-[VGN_BIN2-]" bka="VGN_OVEST" bkb="VGN_BIN2" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="VGN_sw1" cmd="straight" /></st><st id="[VGN_OVEST-]-[VGN_BIN1-]" bka="VGN_OVEST" bkb="VGN_BIN1" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="VGN_sw1" cmd="turnout" /></st><st id="[VGN_BIN2-]-[VGN_OVEST-]" bka="VGN_BIN2" bkb="VGN_OVEST" bkaside="false" bkbside="false" desc="Generated by the router"><swcmd id="VGN_sw1" cmd="straight" /></st><st id="CAS_est-CRE_OVEST" bka="CAS_est" bkb="CRE_OVEST" /><st id="CRE_OVEST-CAS_est" bka="CRE_OVEST" bkb="CAS_est" /><st id="CRE_EST-MUF_BIN1" bka="CRE_EST" bkb="MUF_BIN1" /><st id="MUF_BIN1-CRE_EST" bka="MUF_BIN1" bkb="CRE_EST" /><st id="MUF_BIN1-BAZ_OVEST" bka="MUF_BIN1" bkb="BAZ_OVEST" /><st id="BAZ_OVEST-MUF_BIN1" bka="BAZ_OVEST" bkb="MUF_BIN1" /><st id="BAZest-SAV" bka="BAZ_EST" bkb="SAV_BIN1" bkaside="false" bkbside="false" /><st id="SAV_BAZest" bka="SAV_BIN1" bkb="BAZ_EST" bkaside="false" bkbside="false" /><st id="BLBOvest_VGNovest" bka="BLB_OVEST" bkb="VGN_OVEST" bkaside="false" bkbside="true"><swcmd id="BLB_sw1" cmd="straight" /><swcmd id="BLB_sg1" cmd="red" /><swcmd id="BLB_sg2" cmd="aspect" /><swcmd id="BLB_sg3" cmd="red" /></st><st id="VGNovest_BLBOvest" bka="VGN_OVEST" bkb="BLB_OVEST" bkaside="true" bkbside="false"><swcmd id="BLB_sw1" cmd="straight" /><swcmd id="BLB_sg1" cmd="red" /><swcmd id="BLB_sg2" cmd="red" /><swcmd id="BLB_sg3" cmd="green" /></st><st id="BLBovest-SAV" bka="BLB_OVEST" bkb="SAV_BIN1" bkaside="true" bkbside="true"><swcmd id="BLB_sw1" cmd="straight" /></st><st id="SAV-BLBovest" bka="SAV_BIN1" bkb="BLB_OVEST" bkaside="true" bkbside="true"><swcmd id="BLB_sw1" cmd="straight" /></st><st id="BLBSUD_SAV" bka="BLB_SUD" bkb="SAV_BIN1" bkaside="true" bkbside="true"><swcmd id="BLB_sw1" cmd="turnout" /></st><st id="SAV-BLBSUD" bka="SAV_BIN1" bkb="BLB_SUD" bkaside="true" bkbside="true"><swcmd id="BLB_sw1" cmd="turnout" /></st></stlist><lclist><lc id="FLIRT" len="0" addr="4" V_max="100" blockid="" /><lc id="TAURUS" len="0" addr="3" V_max="100" blockid="" /><lc id="L901" len="0" addr="94" V_max="100" blockid="" /><lc id="145" len="0" addr="88" V_max="100" blockid="" /><lc id="E645 004" len="0" addr="33" V_max="100" blockid="" /><lc id="ALn668 FER" len="0" addr="38" V_max="100" blockid="" /><lc id="ALn668 Padane" len="0" addr="37" V_max="100" blockid="" /><lc id="ALn668 Militare" len="0" addr="7" V_max="100" blockid="" /><lc id="ALn668 FSF" len="0" addr="21" V_max="100" blockid="" /><lc id="ALn 668 DON" len="0" addr="25" V_max="100" blockid="" /><lc id="L903" len="0" addr="93" V_max="100" blockid="" /><lc id="ALn668 FSF GIALLE" len="0" addr="20" V_max="100" blockid="" /><lc id="22_copy" shortid="22" len="0" addr="21" V_max="100" blockid="" /></lclist><locationlist><location id="Casalecchio" blocks="CAS_bk1,CAS_bk2" /><location id="Crespellano" blocks="CRE_BIN1,CRE_BIN2" /><location id="Muffa" blocks="MUF_BIN1" /><location id="Bazzano" blocks="BAZ_BIN1,BAZ_BIN2" /><location id="Savignano" blocks="SAV_BIN1" /><location id="Vignola" blocks="VGN_BIN1,VGN_BIN2" /></locationlist><sclist><sc id="CAS_MANOVRA"><scentry block="CAS_TRONCOMERCI" hour="0" minute="0" /><scentry block="CAS_bk5" hour="0" minute="0" /><scentry block="CAS_TRONCOMERCI" hour="0" minute="0" /></sc></sclist></plan>`;
+
+/* ---------------- utilità ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("banco."+k); return v === null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("banco."+k, v); }catch(e){} }
+};
+function setHTML(el, html){ if(el && el._h !== html){ el.innerHTML = html; el._h = html; } }
+let msgT = 0;
+function say(msg, bad, sticky){
+  const d = $("#display"); d.textContent = msg; d.classList.toggle("bad", !!bad);
+  clearTimeout(msgT); if(!sticky) msgT = setTimeout(() => { if(!S.nx){ d.textContent = idleMsg(); d.classList.remove("bad"); } }, bad ? 7000 : 5000);
+}
+const toast = say;
+const params = new URLSearchParams(location.search);
+
+/* ---------------- modello del piano ---------------- */
+const TAGS = ["zlevel","tk","sw","sg","bk","fb","co","tx","st","lc","location","sc"];
+let P = null;
+function parsePlan(xmlText){
+  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  if(doc.getElementsByTagName("parsererror").length) throw new Error("plan.xml non leggibile");
+  const M = { zlevel:[] }; TAGS.forEach(t => { if(t !== "zlevel") M[t] = {}; });
+  const attrs = el => { const o = {}; for(const a of el.attributes) o[a.name] = a.value; return o; };
+  for(const t of TAGS){
+    for(const el of doc.getElementsByTagName(t)){
+      const o = attrs(el);
+      if(t === "zlevel"){ M.zlevel.push(o); continue; }
+      if(!o.id) continue;
+      if(t === "st") o.cmds = [...el.getElementsByTagName("swcmd")].map(attrs);
+      M[t][o.id] = o;
+    }
+  }
+  M.zlevel.sort((a,b) => (+a.z||0) - (+b.z||0));
+  return M;
+}
+const Z = o => String(o.z ?? "0");
+const zOf = id => P.bk[id] ? Z(P.bk[id]) : null;
+const zRaw = z => (P.zlevel.find(l => String(l.z ?? "0") === String(z)) || {}).title || ("Livello " + z);
+const zTitle = z => (CONFIG.nomi || {})[zRaw(z)] || zRaw(z);
+const norm = s => String(s || "").trim().toLowerCase();
+function zByName(n){ const l = P.zlevel.find(l => norm(l.title) === norm(n) || norm((CONFIG.nomi||{})[l.title]) === norm(n)); return l ? String(l.z ?? "0") : null; }
+const hasTrack = z => Object.values(P.bk).some(b => Z(b) === z) || Object.values(P.tk).some(t => Z(t) === z);
+
+/* ---------------- nomi leggibili ---------------- */
+function tidy(id){ return String(id).replace(/^[A-Za-z0-9]+_(?=.)/, ""); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
+function bkName(id){
+  const b = P.bk[id]; if(b && b.desc) return b.desc;
+  let s = tidy(id), m;
+  if((m = s.match(/^(?:bin|bk|binario)\s*_?(\d+)$/i))) return "Bin. " + m[1];
+  if(/^[A-Za-z_]+$/.test(s)) return cap(s.replace(/_/g," "));
+  return s;
+}
+const isPL = s => s && s.type === "accessory";
+function swName(id){
+  const s = P.sw[id]; if(s && s.desc) return s.desc;
+  const m = tidy(id).match(/(\d+)$/);
+  if(isPL(s)) return "PL" + (m ? " " + m[1] : "");
+  return m ? "Dev. " + m[1] : tidy(id);
+}
+function sgName(id){ const s = P.sg[id]; if(s && s.desc) return s.desc; const m = tidy(id).match(/(\d+)$/); return m ? "Segnale " + m[1] : tidy(id); }
+function lcName(id){ const l = P.lc[id]; return l && l.shortid ? l.shortid : id; }
+function coName(co){
+  if(co.desc) return co.desc;
+  for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0]]){
+    const t = Object.values(P.tx).find(t => Z(t) === Z(co) && +t.x === +co.x + dx && +t.y === +co.y + dy);
+    if(t && t.text) return t.text;
+  }
+  return "Uscita " + tidy(co.id);
+}
+
+/* ---------------- stato ---------------- */
+const S = { z:null, zs:[], post:null, off:{}, lastBlk:{}, role:"capostazione", link:"connecting", lastMsg:0, power:null, clock:null,
+  lastRoute:null, pending:new Map(), since:{}, demo:false, nx:null };
+const cs = () => S.role === "capostazione";
+const inPost = z => S.zs.includes(String(z));
+function stationBlocks(){ return Object.values(P.bk).filter(b => inPost(Z(b))).map(b => b.id); }
+const selName = () => S.post || zTitle(S.z);
+/* ---- posti e selezione ---- */
+function postOfZ(z){
+  const t = zTitle(z);
+  for(const [p, list] of Object.entries(CONFIG.posti || {})) if(list.some(n => norm(n) === norm(t) || norm(n) === norm(zRaw(z)))) return p;
+  return t;
+}
+const postOfBlock = bk => P.bk[bk] ? postOfZ(zOf(bk)) : null;
+function select(sel){
+  // sel = "posto:Nome" oppure "z:3"
+  let zs = [], post = null;
+  if(sel && sel.startsWith("posto:")){ post = sel.slice(6); zs = (CONFIG.posti[post] || []).map(zByName).filter(Boolean); }
+  else if(sel && sel.startsWith("z:")){ const z = sel.slice(2); if(P.zlevel.some(l => String(l.z ?? "0") === z)) zs = [z]; }
+  if(!zs.length) return false;
+  S.zs = zs; S.z = zs[0]; S.post = post; S.nx = null; store.set("sel", sel);
+  computeOffsets(); return true;
+}
+function computeOffsets(){
+  // più stazioni sullo stesso tablet: si dispongono come nella vista moduli di Rocview, oppure una sotto l'altra
+  S.off = {};
+  if(S.zs.length < 2){ S.zs.forEach(z => S.off[z] = {x:0, y:0}); return; }
+  const modular = S.zs.every(z => { const l = P.zlevel.find(l => String(l.z ?? "0") === z); return l && l.modviewx !== undefined && l.modviewx !== ""; });
+  let yAcc = 0;
+  for(const z of S.zs){
+    const l = P.zlevel.find(l => String(l.z ?? "0") === z);
+    if(modular){ S.off[z] = {x: +l.modviewx || 0, y: +l.modviewy || 0}; continue; }
+    const ys = Object.values(P.bk).concat(Object.values(P.tk)).filter(o => Z(o) === z).map(o => +o.y);
+    const y0 = Math.min(...ys), y1 = Math.max(...ys) + 1;
+    S.off[z] = {x: 0, y: yAcc - y0}; yAcc += (y1 - y0) + 2;
+  }
+}
+function shift(it){ const o = S.off[Z(it)] || {x:0, y:0}; return Object.assign(Object.create(it), {x: +it.x + o.x, y: +it.y + o.y}); }
+
+/* ---- consensi di linea (stato condiviso tramite uscite virtuali di Rocrail) ---- */
+const slug = s => String(s).normalize("NFD").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+const coCons = (a, b, kind) => `CONS_${slug(a)}_${slug(b)}_${kind}`;
+const CO_ATTIVO = "CONS_ATTIVO";
+const coIsOn = id => { const c = P.co[id]; return !!c && (c.state === "on" || c.state === "true"); };
+function consPairs(){ return (CONFIG.consensi || []).filter(p => p.length === 2); }
+function consMissing(){
+  const ids = [CO_ATTIVO]; for(const [a,b] of consPairs()) for(const [x,y] of [[a,b],[b,a]]) ids.push(coCons(x,y,"RIC"), coCons(x,y,"OK"));
+  return ids.filter(id => !P.co[id]);
+}
+const consActive = () => !!P.co[CO_ATTIVO] && coIsOn(CO_ATTIVO) && consMissing().length === 0;
+const pairExists = (a, b) => consPairs().some(([x,y]) => (norm(x) === norm(a) && norm(y) === norm(b)) || (norm(x) === norm(b) && norm(y) === norm(a)));
+const needsConsent = (a, b) => a !== b && consActive() && pairExists(a, b);
+const hasConsent = (a, b) => coIsOn(coCons(a, b, "OK"));
+function myTratte(){
+  const me = selName();
+  return consPairs().filter(([a,b]) => norm(a) === norm(me) || norm(b) === norm(me)).map(([a,b]) => norm(a) === norm(me) ? b : a);
+}
+function consState(other){
+  const me = selName();
+  return { ricOut: coIsOn(coCons(me, other, "RIC")), okOut: hasConsent(me, other),
+           ricIn: coIsOn(coCons(other, me, "RIC")), okIn: hasConsent(other, me) };
+}
+function pathPosts(fromBk, toBk){
+  // percorso più corto sul grafo degli itinerari, per sapere quali tratte di linea attraversa
+  const prev = {[fromBk]: null}, q = [fromBk];
+  while(q.length){ const b = q.shift(); if(b === toBk) break;
+    for(const st of Object.values(P.st)) if(st.bka === b && P.bk[st.bkb] && !(st.bkb in prev)){ prev[st.bkb] = b; q.push(st.bkb); } }
+  if(!(toBk in prev)) return null;
+  const chain = []; for(let b = toBk; b !== null; b = prev[b]) chain.unshift(b);
+  const hops = [];
+  for(let i = 1; i < chain.length; i++){ const a = postOfBlock(chain[i-1]), b = postOfBlock(chain[i]); if(a !== b) hops.push([a, b]); }
+  return hops;
+}
+function missingConsents(fromBk, toBk){
+  const hops = pathPosts(fromBk, toBk); if(!hops) return null;
+  return hops.filter(([a,b]) => needsConsent(a, b) && !hasConsent(a, b)).map(([a,b]) => b);
+}
+function platformSet(){
+  const mine = new Set(stationBlocks()), plat = new Set();
+  for(const l of Object.values(P.location)) (l.blocks || "").split(",").map(s => s.trim()).forEach(b => { if(mine.has(b)) plat.add(b); });
+  if(!plat.size) mine.forEach(b => { if(/bin|bk\d/i.test(b)) plat.add(b); });
+  return plat;
+}
+const isRes = id => !!(P.bk[id] && P.bk[id].reserved === "true");
+const occ = id => !!(P.bk[id] && P.bk[id].locid && !isRes(id));
+const isClosed = id => P.bk[id] && P.bk[id].state === "closed";
+const swCmds = st => st.cmds.filter(c => P.sw[c.id] && !isPL(P.sw[c.id]));
+const plClosed = sw => (sw.state || "straight") === CONFIG.plChiuso;
+function routeFormed(st){ const c = swCmds(st); return c.length > 0 && c.every(x => (P.sw[x.id].state || "straight") === x.cmd); }
+function routeBlockedBy(st){
+  const mine = new Set(swCmds(st).map(c => c.id));
+  return Object.values(P.st).find(o => o.id !== st.id && o.status === "1" && swCmds(o).some(c => mine.has(c.id)));
+}
+function swLockedBy(id){ return Object.values(P.st).find(o => o.status === "1" && swCmds(o).some(c => c.id === id)); }
+function highlightRoutes(){
+  const set = new Set(Object.values(P.st).filter(s => s.status === "1").map(s => s.id));
+  if(S.lastRoute && P.st[S.lastRoute] && routeFormed(P.st[S.lastRoute])) set.add(S.lastRoute);
+  return set;
+}
+
+/* ---------------- itinerari a pulsanti (inizio → fine), come su un banco ACEI ---------------- */
+function endKey(bk){ return inPost(zOf(bk)) ? "bk:" + bk : "ext:" + zOf(bk); }
+function keyName(k){ return k.startsWith("bk:") ? bkName(k.slice(3)) : zTitle(k.slice(4)); }
+function stationRoutes(){
+  const out = [];
+  for(const st of Object.values(P.st)){
+    const a = st.bka, b = st.bkb;
+    if(!a || !b || !P.bk[a] || !P.bk[b]) continue;
+    if(!inPost(zOf(a)) && !inPost(zOf(b))) continue;
+    out.push({st, from:endKey(a), to:endKey(b), target:b});
+  }
+  return out;
+}
+function macroRoutes(){
+  const mySw = new Set(Object.values(P.sw).filter(s => inPost(Z(s))).map(s => s.id));
+  return Object.values(P.st).filter(st => !st.bka && !st.bkb && st.cmds.some(c => mySw.has(c.id)));
+}
+function routeProblem(r){
+  if(r.st.status === "1") return "è già in uso da un treno";
+  const guasto = swCmds(r.st).find(c => swOut(P.sw[c.id]));
+  if(guasto) return `${swName(guasto.id)} è fuori servizio`;
+  if(r.to.startsWith("ext:") || !inPost(zOf(r.target))){
+    const me = selName(), dest = postOfBlock(r.target);
+    if(needsConsent(me, dest) && !hasConsent(me, dest)) return `serve il consenso di ${dest}`;
+  }
+  if(routeBlockedBy(r.st)) return "ha deviatoi impegnati da un altro itinerario";
+  if(isClosed(r.target)) return bkName(r.target) + " è chiuso";
+  const plat = platformSet();
+  if(plat.has(r.target) && (occ(r.target) || isRes(r.target))) return bkName(r.target) + (occ(r.target) ? " è occupato" : " è prenotato");
+  return "";
+}
+function nxTap(key){
+  const routes = stationRoutes();
+  if(!S.nx){
+    if(!routes.some(r => r.from === key)){ say(`Nessun itinerario parte da ${keyName(key)}`, true); return; }
+    S.nx = key; say(`Inizio: ${keyName(key)}. Tocca la fine dell'itinerario`, false, true); render(); return;
+  }
+  if(S.nx === key){ nxCancel(); return; }
+  const cand = routes.filter(r => r.from === S.nx && r.to === key);
+  if(!cand.length){
+    if(routes.some(r => r.from === key)){ S.nx = key; say(`Inizio: ${keyName(key)}. Tocca la fine dell'itinerario`, false, true); render(); }
+    else { say(`Nessun itinerario da ${keyName(S.nx)} a ${keyName(key)}`, true); }
+    return;
+  }
+  const ok = cand.find(r => !routeProblem(r));
+  const label = `${keyName(S.nx)} → ${keyName(key)}`;
+  S.nx = null; $("#annulla").style.display = "none";
+  if(!ok){ say(`${label}: ${routeProblem(cand[0])}`, true); render(); return; }
+  S.lastRoute = ok.st.id;
+  if(send(cmd.st(ok.st.id))){
+    if(swCmds(ok.st).length && !routeFormed(ok.st)){ markPending("st:" + ok.st.id, label); say(`${label}: comando inviato`, false, true); }
+    else say(`Itinerario ${label} formato`);
+  }
+  render();
+}
+function nxCancel(){ S.nx = null; say(idleMsg()); render(); }
+function idleMsg(){
+  if(!P || S.z === null) return "Pronto";
+  if(!cs()) return `${selName()}, quadro in sola lettura`;
+  const busy = stationBlocks().filter(occ).length;
+  return `Pronto. ${busy ? busy + (busy === 1 ? " binario occupato" : " binari occupati") : "Stazione libera"}. Tocca l'inizio di un itinerario`;
+}
+
+/* ======================================================================
+   QUADRO: disegnato dalle coordinate del piano Rocrail.
+   Forma base = orientamento "west"; north/east/south = rotazioni antiorarie di 90°.
+   ====================================================================== */
+/*SIMBOLI-INIZIO*/
+/* ======================================================================
+   SIMBOLI DEL QUADRO (condivisi tra banco.html e linea.html)
+   Casella base = orientamento "west", unità = una casella di Rocrail.
+   north/east/south sono rotazioni antiorarie di 90°, come nei temi Rocrail.
+   Due stili:
+   - "acei":   banco a luci su fondo scuro, binari fatti di lampadine (tablet)
+   - "tavola": schema d'impianto a china su carta (televisore)
+   Il disegno è a strati: sotto (strade), corpo dei binari, luci, dettagli.
+   ====================================================================== */
+const ORI = { west:0, north:1, east:2, south:3 };
+function footprint(it, kind){
+  const vertical = it.ori === "north" || it.ori === "south";
+  let w = 1;
+  if(kind === "bk") w = it.smallsymbol === "true" ? 2 : 4;
+  if(kind === "sw" && /^(dcrossing|ccrossing)/.test(it.type||"")) w = 2;
+  return vertical ? {fw:1, fh:w, bw:w} : {fw:w, fh:1, bw:w};
+}
+const TEMI = {
+  acei: {
+    nome:"acei", fondo:"#2A2E2C", giunto:"#232725", luce:"#353A37", ombra:"#1D201F",
+    solco:"#141715", spenta:"#4A514D", rotta:"#FFF4D6", occ:"#FF3B2B", res:"#FFB43A",
+    inchiostro:"#C6CCC7", morto:"#3A403C", finestra:"#0A0C0B", cornice:"#474D49", testoLibero:"#7F8983", targa:"#141715"
+  },
+  // ACC moderno: fondo nero, binari grossi a tinta piena, pensato per schermi grandi
+  acc: {
+    nome:"acc", fondo:"#0A0D11", giunto:"#0F141A", luce:"#0A0D11", ombra:"#0A0D11",
+    solco:"#5A6472", spenta:"#5A6472", rotta:"#2FD46B", occ:"#FF4136", res:"#FFD21F",
+    inchiostro:"#E6E9EE", morto:"#252C35", finestra:"#000000", cornice:"#3A4452", testoLibero:"#7C8796", targa:"#141A22"
+  },
+  tavola: {
+    nome:"tavola", fondo:"#EFE7D2", giunto:"#E2D8BF", luce:"#F6F0E0", ombra:"#DDD2B6",
+    solco:"#1E1B16", spenta:"#1E1B16", rotta:"#2E7D4F", occ:"#C8261B", res:"#D98A00",
+    inchiostro:"#1E1B16", morto:"#A89E88", finestra:"#F7F2E4", cornice:"#1E1B16", testoLibero:"#6B6352", targa:"#1E1B16"
+  }
+};
+let TEMA = TEMI.acei;
+// COL resta per compatibilità: stati luminosi e inchiostro del tema corrente
+const COL = { get off(){ return TEMA.spenta; }, get route(){ return TEMA.rotta; }, get occ(){ return TEMA.occ; }, get res(){ return TEMA.res; },
+  get body(){ return TEMA.inchiostro; }, get plate(){ return TEMA.targa; } };
+const swOut = sw => !!sw && (sw.operable === "false" || sw.closed === "true" || sw.state === "closed");
+function simboliDefs(){
+  const t = TEMA;
+  let d = `<filter id="glow" filterUnits="userSpaceOnUse" x="-999" y="-999" width="2000" height="2000"><feGaussianBlur stdDeviation="${t.nome === "acei" ? .05 : .02}"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  if(t.nome === "acc") d += `<pattern id="piastrella" width="1" height="1" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="${t.fondo}"/><circle cx="0" cy="0" r=".018" fill="#1A222C"/></pattern>`;
+  else if(t.nome === "acei") d += `<pattern id="piastrella" width="1" height="1" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="${t.fondo}"/>
+      <path d="M.012 .988 V.012 H.988" stroke="${t.luce}" stroke-width=".024" fill="none"/>
+      <path d="M.988 .012 V.988 H.012" stroke="${t.ombra}" stroke-width=".024" fill="none"/></pattern>`;
+  else d += `<pattern id="piastrella" width="1" height="1" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="${t.fondo}"/>
+      <path d="M0 0 H1 M0 0 V1" stroke="${t.giunto}" stroke-width=".012" fill="none"/></pattern>`;
+  return d;
+}
+const SIMBOLI_DEFS_FN = simboliDefs;
+const GEO = {
+  straight: "M-.5 0 H.5",
+  // curve e deviate a 45° come le disegna Rocview: così le catene di curve restano diagonali dritte
+  curveWS:  "M-.5 0 L0 .5",
+  branchES: "M.5 0 L0 .5",
+  branchEN: "M.5 0 L0 -.5",
+  line: (x1, x2) => `M${x1} 0 H${x2}`
+};
+function tileParts(k, it, ctx){
+  const t = TEMA, acei = t.nome === "acei", acc = t.nome === "acc";
+  const hi = ctx.hi, routeSw = ctx.routeSw || new Set();
+  const onRoute = o => o.routeids && o.routeids.split(",").some(r => hi.has(r.trim()));
+  const fbOn = id => P.fb[id] && P.fb[id].state === "true";
+  const lampOf = o => {
+    if((o.blockid && occ(o.blockid)) || (o.sensorid && fbOn(o.sensorid))) return t.occ;
+    if(o.blockid && isRes(o.blockid)) return t.res;
+    if(onRoute(o)) return t.rotta;
+    return t.spenta;
+  };
+  const f = footprint(it, k), rot = -90 * (ORI[it.ori] || 0), hw = f.bw / 2;
+  const cx = +it.x + f.fw/2, cy = +it.y + f.fh/2;
+  let under = "", body = "", lamp = "", over = "";
+  const lit = c => c !== t.spenta;
+  // un binario: nel banco è un solco scuro con una fila di lampadine; nella tavola è una riga a china
+  const rail = (d, c, blink) => {
+    const bl = blink ? ' class="blink"' : "";
+    if(acc){
+      // binario a tinta piena: il colore stesso è lo stato
+      lamp += `<path d="${d}" fill="none" stroke="${c}" stroke-width=".3" stroke-linecap="round"${lit(c) ? ' filter="url(#glow)"' : ""}${bl}/>`;
+    } else if(acei){
+      body += `<path d="${d}" fill="none" stroke="${t.solco}" stroke-width=".24" stroke-linecap="round"/>`;
+      lamp += `<path d="${d}" fill="none" stroke="${c}" stroke-width=".11" stroke-linecap="round" stroke-dasharray=".13 .2033" stroke-dashoffset="-.1017"${lit(c) ? ' filter="url(#glow)"' : ""}${bl}/>`;
+    } else {
+      if(lit(c)) under += `<path d="${d}" fill="none" stroke="${c}" stroke-width=".3" stroke-linecap="round" opacity="${c === t.rotta ? .55 : .75}"${bl}/>`;
+      body += `<path d="${d}" fill="none" stroke="${t.solco}" stroke-width=".075" stroke-linecap="round"/>`;
+    }
+  };
+  const deadLeg = d => {
+    body += acc ? `<path d="${d}" pathLength="1" fill="none" stroke="${t.morto}" stroke-width=".26" stroke-dasharray="0 .36 1" stroke-linecap="butt"/>`
+      : acei
+      ? `<path d="${d}" pathLength="1" fill="none" stroke="${t.morto}" stroke-width=".15" stroke-dasharray="0 .34 1" stroke-linecap="butt"/>`
+      : `<path d="${d}" pathLength="1" fill="none" stroke="${t.morto}" stroke-width=".045" stroke-dasharray="0 .34 1"/>`;
+  };
+  const ink = t.inchiostro;
+
+  if(k === "tk"){
+    const c = lampOf(it), ty = it.type;
+    if(ty === "curve") rail(GEO.curveWS, c);
+    else if(ty === "buffer"){
+      rail(GEO.line(-.5, .16), c);
+      over += acc ? `<rect x=".14" y="-.26" width=".12" height=".52" rx=".03" fill="#9AA4B2"/>`
+            : acei ? `<rect x=".16" y="-.22" width=".09" height=".44" rx=".03" fill="#8A928C"/>`
+                   : `<path d="M.18 -.2 V.2" stroke="${ink}" stroke-width=".07"/><path d="M.18 -.2 L.3 -.1 M.18 .2 L.3 .1" stroke="${ink}" stroke-width=".03"/>`;
+    }
+    else if(ty === "connector") rail(GEO.straight, c);   // fine modulo: binario continuo, senza segni di giunto
+    else {
+      rail(GEO.straight, c);
+      if((ty === "dir" || ty === "dirall") && !acc) over += `<path d="M.12 -.26 H-.12 M-.04 -.31 L-.12 -.26 L-.04 -.21" fill="none" stroke="${acei ? "#6F7872" : ink}" stroke-width=".035" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+  }
+  else if(k === "fb"){
+    const on = it.state === "true", c = on ? t.occ : (onRoute(it) ? t.rotta : t.spenta);
+    rail(it.curve === "true" ? GEO.curveWS : GEO.straight, c);
+    if(t.nome === "tavola"){ const p = it.curve === "true" ? [-.25, .25] : [0, 0];
+      over += `<circle cx="${p[0]}" cy="${p[1]}" r=".07" fill="${on ? t.occ : t.fondo}" stroke="${ink}" stroke-width=".025"/>`; }
+  }
+  else if(k === "sg"){
+    // segnale FS ad ala: ala orizzontale = via impedita, ala alzata a 45° = via libera
+    rail(GEO.straight, onRoute(it) ? t.rotta : t.spenta);
+    const st = it.state || "red", three = +(it.aspects || 2) >= 3;
+    if(acc){
+      // nello stile ACC il segnale è una testa luminosa su palo, grande e leggibile da lontano
+      const col = st === "red" ? t.occ : st === "yellow" ? t.res : st === "white" ? "#F4F4F4" : t.rotta;
+      over += `<path d="M.3 -.2 V-.5 M.2 -.2 H.4" stroke="#9AA4B2" stroke-width=".06" stroke-linecap="round"/>
+        <circle cx=".3" cy="-.66" r=".17" fill="#000" stroke="#9AA4B2" stroke-width=".04"/><circle cx=".3" cy="-.66" r=".12" fill="${col}"${st !== "red" ? ' filter="url(#glow)"' : ""}/>`;
+      const wrap0 = x => x ? `<g transform="translate(${cx} ${cy}) rotate(${rot})">${x}</g>` : "";
+      return { under: wrap0(under), body: wrap0(body), lamp: wrap0(lamp), over: wrap0(over), f, cx, cy };
+    }
+    const up1 = st !== "red", up2 = st === "yellow" && three;
+    const lampCol = st === "red" ? "#FF3B2B" : st === "yellow" ? "#FFC83A" : st === "white" ? "#F4F1E6" : "#48D17F";
+    const pole = acei ? "#9AA29C" : ink;
+    const arm = (y, up) => `<g transform="rotate(${up ? 45 : 0} .3 ${y})">
+      <rect x="-.15" y="${y - .05}" width=".45" height=".1" rx=".015" fill="#C8281A" stroke="${acei ? "#4A0B05" : ink}" stroke-width=".012"/>
+      <rect x="-.07" y="${y - .05}" width=".07" height=".1" fill="#F2EFE6"/></g>`;
+    over += `<rect x=".22" y="-.2" width=".16" height=".05" rx=".01" fill="${pole}"/>
+      <line x1=".3" y1="-.17" x2=".3" y2="-.72" stroke="${pole}" stroke-width=".04"/>
+      ${arm(-.62, up1)}${three ? arm(-.42, up2) : ""}
+      <circle cx=".3" cy="-.62" r=".03" fill="${pole}"/>
+      <circle cx=".3" cy="-.77" r=".055" fill="${lampCol}" stroke="${acei ? "#000" : ink}" stroke-width=".015"${acei && st !== "red" ? ' filter="url(#glow)"' : ""}/>`;
+  }
+  else if(k === "sw" && isPL(it)){
+    const chiuso = plClosed(it), pend = ctx.pending && ctx.pending.has("sw:" + it.id);
+    if(acc){
+      under += `<rect x="-.34" y="-.5" width=".68" height="1" fill="#1A212A"/><path d="M-.34 -.5 V.5 M.34 -.5 V.5" stroke="#3A4452" stroke-width=".04"/>`;
+      rail(GEO.straight, lampOf(it));
+      over += `<g${pend ? ' class="blink"' : ""}><rect x="-.42" y="-.46" width=".84" height=".14" rx=".03" fill="${chiuso ? t.occ : "#3A4452"}"/><rect x="-.42" y=".32" width=".84" height=".14" rx=".03" fill="${chiuso ? t.occ : "#3A4452"}"/></g>`;
+      const wrap0 = x => x ? `<g transform="translate(${cx} ${cy}) rotate(${rot})">${x}</g>` : "";
+      return { under: wrap0(under), body: wrap0(body), lamp: wrap0(lamp), over: wrap0(over), f, cx, cy };
+    }
+    under += acei ? `<rect x="-.3" y="-.5" width=".6" height="1" fill="#3A403C"/><path d="M-.3 -.5 V.5 M.3 -.5 V.5" stroke="#6F7872" stroke-width=".02" stroke-dasharray=".08 .06"/>`
+                  : `<path d="M-.3 -.5 V.5 M.3 -.5 V.5" stroke="${ink}" stroke-width=".025"/>`;
+    rail(GEO.straight, lampOf(it));
+    const bar = (x, y, dx, dy) => [["#C9281A", 0], ["#F2EFE6", .08]].map(([c, off]) =>
+      `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + dy}" stroke="${c}" stroke-width=".06" stroke-dasharray=".08 .08" stroke-dashoffset="${off}"/>`).join("");
+    over += `<g${pend ? ' class="blink"' : ""}>` + (chiuso ? bar(-.38, -.34, .68, 0) + bar(.38, .34, -.68, 0) : bar(-.38, -.34, 0, -.34) + bar(.38, .34, 0, .34)) + `</g>`;
+    over += `<circle cx="-.38" cy="-.34" r=".045" fill="${acei ? "#9AA29C" : ink}"/><circle cx=".38" cy=".34" r=".045" fill="${acei ? "#9AA29C" : ink}"/>`;
+    if(chiuso) over += `<circle cx="-.38" cy="-.34" r=".03" fill="#FF3B2B" class="blink"/><circle cx=".38" cy=".34" r=".03" fill="#FF3B2B" class="blink"/>`;
+  }
+  else if(k === "sw"){
+    const ty = it.type || "left", st = it.state || "straight", pend = ctx.pending && ctx.pending.has("sw:" + it.id);
+    const c = (it.blockid && occ(it.blockid)) ? t.occ : (routeSw.has(it.id) || onRoute(it) ? t.rotta : t.spenta);
+    if(ty === "left" || ty === "right" || ty === "threeway"){
+      const legs = { straight: GEO.straight };
+      if(ty === "left") legs.turnout = GEO.branchES;
+      if(ty === "right") legs.turnout = GEO.curveWS;
+      if(ty === "threeway"){ legs.left = GEO.branchES; legs.right = GEO.branchEN; }
+      const active = st === "straight" ? "straight" : (legs[st] ? st : (legs.turnout ? "turnout" : "left"));
+      for(const [n, d] of Object.entries(legs)) if(n !== active) deadLeg(d);
+      rail(legs[active] || legs.straight, c, pend);
+    }
+    else if(ty === "crossing"){ rail(GEO.straight, c); rail("M0 -.5 V.5", c); }
+    else {
+      rail(GEO.line(-hw, hw), c, pend);
+      if(st === "straight") deadLeg(`M${-hw + .2} -.5 L${hw - .2} .5`); else rail(`M${-hw + .2} -.5 L${hw - .2} .5`, c, pend);
+    }
+    if(swOut(it)) over += `<path d="M-.3 -.3 L.3 .3 M-.3 .3 L.3 -.3" stroke="${t.occ}" stroke-width=".08" stroke-linecap="round"/>`;
+  }
+  else if(k === "bk"){
+    const o = occ(it.id), r = isRes(it.id);
+    rail(GEO.line(-hw, hw), o ? t.occ : r ? t.res : (onRoute(it) ? t.rotta : t.spenta));
+    if(isClosed(it.id)) over += `<path d="M${-hw+.18} -.2 L${-hw+.46} .2 M${-hw+.18} .2 L${-hw+.46} -.2 M${hw-.46} -.2 L${hw-.18} .2 M${hw-.46} .2 L${hw-.18} -.2" stroke="${t.occ}" stroke-width=".07" stroke-linecap="round"/>`;
+  }
+  const wrap = s => s ? `<g transform="translate(${cx} ${cy}) rotate(${rot})">${s}</g>` : "";
+  return { under: wrap(under), body: wrap(body), lamp: wrap(lamp), over: wrap(over), f, cx, cy };
+}
+/* finestrella del numero treno, nello stile del tema */
+function trainWindow(cx, cy, ww, wh, vertical, txt, state, extra){
+  const t = TEMA, acei = t.nome === "acei" || t.nome === "acc";
+  const color = t.nome === "acc" ? (state === "occ" ? "#FFE14D" : state === "res" ? t.res : t.testoLibero)
+    : state === "occ" ? (acei ? "#FFD27A" : t.occ) : state === "res" ? (acei ? "#FFB43A" : t.res) : t.testoLibero;
+  let fs = extra.fs || .3;
+  // sul televisore la finestrella può allargarsi oltre il blocco per tenere il testo grande
+  if(extra.grow) ww = Math.min(Math.max(ww, txt.length * fs * .56 + .24), ww + extra.grow);
+  if(txt.length * fs * .55 > ww - .1) fs = Math.max(extra.min || .17, (ww - .1) / (txt.length * .55));
+  while(extra.trunc && txt.length > 3 && txt.length * fs * .55 > ww - .08) txt = txt.slice(0, -2) + "…";
+  const frame = acei
+    ? `<rect x="${-ww/2 - .035}" y="${-wh/2 - .035}" width="${ww + .07}" height="${wh + .07}" rx=".07" fill="${t.cornice}"/>
+       <rect x="${-ww/2}" y="${-wh/2}" width="${ww}" height="${wh}" rx=".05" fill="${t.finestra}" stroke="${extra.edge || "#000"}" stroke-width="${extra.edgeW || .02}" ${extra.cls || ""} ${extra.dash || ""}/>`
+    : `<rect x="${-ww/2}" y="${-wh/2}" width="${ww}" height="${wh}" fill="${t.finestra}" stroke="${extra.edge && extra.edge !== "#000" ? extra.edge : t.inchiostro}" stroke-width="${extra.edgeW || .03}" ${extra.cls || ""} ${extra.dash || ""}/>`;
+  const style = acei ? "" : ` font-style="italic" letter-spacing=".01"`;
+  return `<g transform="translate(${cx} ${cy})${vertical ? " rotate(-90)" : ""}">${frame}
+    <text x="0" y=".01" font-size="${fs}" font-weight="${state !== "free" ? 700 : 500}" fill="${color}" text-anchor="middle" dominant-baseline="central"${style}>${esc(txt)}</text></g>`;
+}
+/*SIMBOLI-FINE*/
+
+function extPlates(){
+  // una targa per ogni stazione vicina, accanto al connettore del modulo più vicino al blocco di confine
+  const cons = Object.values(P.tk).filter(t => inPost(Z(t)) && t.type === "connector").map(shift);
+  const byZ = {};
+  for(const r of stationRoutes()) for(const [k, inner] of [[r.from, r.st.bkb], [r.to, r.st.bka]])
+    if(k.startsWith("ext:") && inPost(zOf(inner))){ (byZ[k] = byZ[k] || new Set()).add(inner); }
+  const plates = [], used = {};
+  for(const k of Object.keys(byZ).sort((a,b) => (+a.slice(4)) - (+b.slice(4)))){
+    const inner = shift(P.bk[[...byZ[k]][0]]), f = footprint(inner, "bk");
+    const bx = +inner.x + f.fw/2, by = +inner.y + f.fh/2, left = +k.slice(4) < Math.min(...S.zs.map(Number));
+    let best = null;
+    const scored = cons.map(c => ({c, d: Math.hypot(+c.x + .5 - bx, +c.y + .5 - by)}))
+      .sort((p,q) => Math.abs(p.d - q.d) < .6 ? (left ? +p.c.x - +q.c.x : +q.c.x - +p.c.x) : p.d - q.d);
+    const forced = CONFIG.targhe[`${selName()}>${zTitle(k.slice(4))}`];
+    const free = scored.find(s => !used[s.c.id]);
+    best = forced && P.tk[forced] ? shift(P.tk[forced]) : (free && scored[0] && free.d - scored[0].d < 1.5 ? free : scored[0] || {}).c;
+    const name = zTitle(k.slice(4)), w = Math.max(1.7, name.length * .19 + .8), h = .56;
+    let x, y;
+    if(best){
+      const n = used[best.id] = (used[best.id] || 0) + 1, off = (n - 1) * .66;
+      const cx = +best.x + .5, cy = +best.y + .5, o = best.ori || "west";
+      if(o === "east"){ x = cx - .5 - w - .08; y = cy - h/2 + off; }
+      else if(o === "north"){ x = cx - w/2 + off*2.6; y = cy - .5 - h - .08; }
+      else if(o === "south"){ x = cx - w/2 + off*2.6; y = cy + .5 + .08; }
+      else { x = cx + .5 + .08; y = cy - h/2 + off; }
+    } else { x = bx + f.fw/2 + .2; y = by - h/2 + plates.length * .66; }
+    plates.push({key:k, name, x, y, w, h});
+  }
+  return plates;
+}
+
+function schemaSVG(){
+  const hi = highlightRoutes(), inZ = o => inPost(Z(o));
+  const items = [], pl = new Set();
+  for(const st of Object.values(P.st)) for(const c of st.cmds) if(isPL(P.sw[c.id])) pl.add(c.id);
+  for(const k of ["tk","fb","sg","sw","bk","co"]) for(const it of Object.values(P[k]))
+    if(inZ(it) && !(k === "sw" && isPL(it) && !pl.has(it.id)) && !(k === "co" && /^CONS_/.test(it.id))) items.push([k, shift(it)]);
+  if(!items.length) return {svg:"", vb:"0 0 10 4"};
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const [k,it] of items){ const f = footprint(it,k); x0=Math.min(x0,+it.x); y0=Math.min(y0,+it.y); x1=Math.max(x1,+it.x+f.fw); y1=Math.max(y1,+it.y+f.fh); }
+  const texts = Object.values(P.tx).filter(t => inZ(t) && t.text && t.text.length < 26).map(shift);
+  for(const t of texts){ y0 = Math.min(y0, +t.y); }
+  const tx0 = x0, ty0 = y0, tx1 = x1, ty1 = y1;
+  const plates = extPlates();
+  for(const p of plates){ x0 = Math.min(x0, p.x - .2); x1 = Math.max(x1, p.x + p.w + .2); y0 = Math.min(y0, p.y - .2); y1 = Math.max(y1, p.y + p.h + .2); }
+  const pad = .3, vb = `${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}`;
+
+  // destinazioni possibili dall'inizio scelto
+  const dests = new Set(S.nx ? stationRoutes().filter(r => r.from === S.nx).map(r => r.to) : []);
+  const routeSw = new Set(); hi.forEach(id => swCmds(P.st[id]).forEach(c => routeSw.add(c.id)));
+  const ctx = {hi, routeSw, pending: S.pending};
+  let under = "", body = "", lamp = "", over = "", top = "", hits = "";
+
+  for(const [k,it] of items){
+    const f = footprint(it,k), cx = +it.x + f.fw/2, cy = +it.y + f.fh/2;
+    if(k === "co"){
+      // pulsante del quadro con spia
+      const on = it.state === "on" || it.state === "true";
+      top += `<circle cx="${cx}" cy="${cy}" r=".3" fill="#1A1D1B" stroke="#5B635D" stroke-width=".04"/><circle cx="${cx}" cy="${cy}" r=".17" fill="${on ? "#FFB43A" : "#3E4540"}"${on ? ' filter="url(#glow)"' : ""}/>`;
+      const lbl = coName(it);
+      if(lbl.startsWith("Uscita ")) top += `<text x="${cx}" y="${cy + .36}" font-size=".17" fill="${COL.body}" text-anchor="middle" dominant-baseline="hanging">${esc(lbl)}</text>`;
+      if(cs()) hits += `<circle class="tile-hit" data-co="${esc(it.id)}" cx="${cx}" cy="${cy}" r=".5"><title>${esc(coName(it))}</title></circle>`;
+      continue;
+    }
+    const tp = tileParts(k, it, ctx);
+    under += tp.under; body += tp.body; lamp += tp.lamp; over += tp.over;
+    if(k === "sg"){
+      if(cs()) hits += `<circle class="tile-hit" data-sg="${esc(it.id)}" cx="${cx}" cy="${cy}" r=".6"><title>${esc(sgName(it.id))}</title></circle>`;
+    }
+    else if(k === "sw" && isPL(it)){
+      top += `<text x="${cx}" y="${+it.y + f.fh + .04}" font-size=".2" fill="${COL.body}" text-anchor="middle" dominant-baseline="hanging">${esc(swName(it.id))}${plClosed(it) ? " chiuso" : " aperto"}</text>`;
+      if(cs()) hits += `<rect class="tile-hit" data-pl="${esc(it.id)}" x="${+it.x-.1}" y="${+it.y-.1}" width="${f.fw+.2}" height="${f.fh+.2}"><title>${esc(swName(it.id))}</title></rect>`;
+    }
+    else if(k === "sw"){
+      // niente scritte sui deviatoi: la posizione si legge dal ramo acceso, il guasto dalla croce rossa
+      if(cs()) hits += `<rect class="tile-hit" data-sw="${esc(it.id)}" x="${+it.x-.12}" y="${+it.y-.12}" width="${f.fw+.24}" height="${f.fh+.24}"><title>${esc(swName(it.id))}</title></rect>`;
+    }
+    else if(k === "bk"){
+      const o = occ(it.id), r = isRes(it.id), ent = it.entering === "true";
+      // indicatore numero treno: finestrella nera con cifre ambra
+      const vertical = f.fh > f.fw, key = "bk:" + it.id;
+      let txt = bkName(it.id);
+      if((o || r) && it.locid){
+        txt = lcName(it.locid);
+        const lc = P.lc[it.locid];
+        if(lc && !r){
+          const plus = lc.blockenterside !== "false", ori = it.ori || "west";
+          const fwd = (ori === "east" && !plus) || (ori === "west" && plus) || ((ori === "north" || ori === "south") && plus);
+          const arrow = ori === "north" ? (fwd ? "↑" : "↓") : ori === "south" ? (fwd ? "↓" : "↑") : (fwd ? "→" : "←");
+          txt = (arrow === "←" || arrow === "↑") ? `${arrow} ${txt}` : `${txt} ${arrow}`;
+        }
+      }
+      const ww = (vertical ? f.fh : f.fw) - .5, wh = .44;
+      const sel = S.nx === key, dest = dests.has(key);
+      top += trainWindow(cx, cy, ww, wh, vertical, txt, o ? "occ" : r ? "res" : "free",
+        {fs: .3, edge: sel || dest ? "#FFF1C1" : "#000", edgeW: sel || dest ? .06 : .02, cls: sel || ent ? 'class="blink"' : "", dash: dest ? 'stroke-dasharray=".12 .08"' : ""});
+      if(o || r) top += `<text x="${+it.x + .08}" y="${+it.y + .02}" font-size=".19" fill="${COL.body}" dominant-baseline="hanging">${esc(bkName(it.id))}</text>`;
+      hits += `<rect class="tile-hit" data-nx="${esc(key)}" data-bk="${esc(it.id)}" x="${it.x}" y="${it.y}" width="${f.fw}" height="${f.fh}"><title>${esc(bkName(it.id))}</title></rect>`;
+    }
+  }
+  // targhette di testo del piano
+  for(const t of texts) top += `<text x="${+t.x+.06}" y="${+t.y+.5}" font-size=".3" font-weight="600" fill="${COL.body}" opacity=".75" dominant-baseline="central">${esc(t.text)}</text>`;
+  // targhe delle stazioni vicine (pulsanti di inizio/fine itinerario verso la linea)
+  for(const p of plates){
+    const sel = S.nx === p.key, dest = dests.has(p.key);
+    const op = postOfZ(p.key.slice(4)), me = selName();
+    let cl = "";
+    if(consActive() && pairExists(me, op)){
+      const c = consState(op);
+      const col = c.ricIn ? "#FFB43A" : c.okOut ? "#48D17F" : c.ricOut ? "#FFB43A" : c.okIn ? "#7FB2FF" : "#3E4540";
+      cl = `<circle cx="${p.x + p.w - .26}" cy="${p.y + p.h/2}" r=".13" fill="${col}" stroke="#000" stroke-width=".02" ${c.ricIn || c.ricOut ? 'class="blink"' : ""}/>`;
+    }
+    top += `<g><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx=".06" fill="${COL.plate}" stroke="${sel || dest ? "#FFF1C1" : "#000"}" stroke-width="${sel || dest ? .06 : .03}" ${sel ? 'class="blink"' : ""} ${dest ? 'stroke-dasharray=".12 .08"' : ""}/>
+      <circle cx="${p.x + .28}" cy="${p.y + p.h/2}" r=".13" fill="${sel ? "#FFF1C1" : "#3E4540"}" stroke="#000" stroke-width=".02"/>
+      <text x="${p.x + .5}" y="${p.y + p.h/2}" font-size=".26" fill="#EEEBE1" dominant-baseline="central">${esc(p.name)}</text>${cl}</g>`;
+    hits += `<rect class="tile-hit" data-nx="${esc(p.key)}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"><title>Linea per ${esc(p.name)}</title></rect>`;
+  }
+  const defs = `<defs>${simboliDefs()}</defs><rect x="-500" y="-500" width="1000" height="1000" fill="url(#piastrella)"/>`;
+  return {svg: defs + under + body + lamp + over + top + hits, vb};
+}
+
+/* ---------------- intestazione ---------------- */
+function renderHead(){
+  $("#stationBtn").textContent = selName();
+  document.title = "Banco " + selName();
+  const lr = $("#lRete"), tr = $("#tRete");
+  if(S.link === "live"){ lr.className = "lamp g"; tr.textContent = S.demo ? "Demo" : "Collegato"; }
+  else if(S.link === "connecting"){ lr.className = "lamp a"; tr.textContent = "Collego…"; }
+  else { lr.className = "lamp r blink"; const s = S.lastMsg ? Math.round((Date.now()-S.lastMsg)/1000) : null;
+    tr.textContent = s === null ? "Scollegato" : `Scollegato ${s < 90 ? s + " s" : Math.round(s/60) + " min"}`; }
+  $("#lTens").className = "lamp" + (S.power === true ? " g" : S.power === false ? " r" : "");
+  $("#tTens").textContent = S.power === false ? "Tensione spenta" : "Tensione";
+  document.body.classList.toggle("nolink", S.link !== "live");
+  document.body.classList.toggle("ro", !cs());
+  $("#staleTitle").textContent = S.link === "connecting" ? "Collegamento a Rocrail…" : "Server non raggiungibile";
+  const closed = stationBlocks().length && stationBlocks().every(isClosed);
+  $("#wRiapri").style.display = closed ? "" : "none";
+  $("#annulla").style.display = S.nx ? "" : "none";
+  setHTML($("#consensi"), cs() && consActive() ? myTratte().map(o => {
+    const c = consState(o);
+    let t, cls = "";
+    if(c.ricIn){ t = `${o} chiede consenso`; cls = " cons-in blink"; }
+    else if(c.okOut){ t = `Consenso da ${o}`; cls = " cons-ok"; }
+    else if(c.ricOut){ t = `Attendo ${o}…`; cls = " cons-wait blink"; }
+    else if(c.okIn){ t = `Consenso dato a ${o}`; cls = " cons-given"; }
+    else t = `Chiedi consenso a ${o}`;
+    return `<button class="tasto needs-link${cls}" data-cons="${esc(o)}">${esc(t)}</button>`;
+  }).join("") : "");
+  setHTML($("#macros"), cs() ? macroRoutes().map(st => {
+    const other = swCmds(st).filter(c => !inPost(Z(P.sw[c.id]))).length;
+    const label = st.desc && !/generated/i.test(st.desc) ? st.desc : tidy(st.id).replace(/_/g," ");
+    return `<button class="tasto needs-link" data-macro="${esc(st.id)}" data-hold="${other ? 1200 : 0}" title="${other ? `Agisce anche su ${other} deviatoi di altre stazioni: tenere premuto` : ""}">${esc(label)}${other ? " ⚠" : ""}</button>`;
+  }).join("") : "");
+}
+function drawClock(){
+  let h = null, m = null;
+  if(S.clock){ const t = S.clock.t + (S.link === "live" ? (Date.now() - S.clock.at)/1000 * S.clock.div : 0); const d = new Date(t*1000); h = d.getHours(); m = d.getMinutes(); }
+  let s = `<circle r="47" fill="#F4F1E8" stroke="#111" stroke-width="5"/>`;
+  for(let i = 0; i < 12; i++){ const a = i*30*Math.PI/180; s += `<line x1="${Math.sin(a)*34}" y1="${-Math.cos(a)*34}" x2="${Math.sin(a)*42}" y2="${-Math.cos(a)*42}" stroke="#111" stroke-width="${i % 3 ? 3 : 6}"/>`; }
+  if(h !== null){
+    s += `<line x1="0" y1="6" x2="0" y2="-24" stroke="#111" stroke-width="7" transform="rotate(${(h%12)*30 + m/2})"/>`;
+    s += `<line x1="0" y1="8" x2="0" y2="-38" stroke="#111" stroke-width="4.5" transform="rotate(${m*6})"/>`;
+    s += `<circle r="4" fill="#C9281A"/>`;
+  }
+  setHTML($("#orologio"), s);
+  $("#orologio").setAttribute("aria-label", h === null ? "Orologio modello non disponibile" : `Orologio modello ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`);
+}
+let raf = 0;
+function render(){ if(raf) return; raf = requestAnimationFrame(() => { raf = 0; renderNow(); }); }
+function renderNow(){
+  if(!P || S.z === null) return;
+  checkConsBell();
+  renderHead();
+  if(REG.id && (!cs() || !P.lc[REG.id])) regClose(); else regRender();
+  const {svg, vb} = schemaSVG(), el = $("#schema");
+  if(el.getAttribute("viewBox") !== vb) el.setAttribute("viewBox", vb);
+  el.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  setHTML(el, svg);
+  if(!S.nx && !$("#display")._busy && $("#display").textContent === "Pronto") say(idleMsg(), false, true);
+}
+
+/* ======================================================================
+   COLLEGAMENTO: plan.xml + WebSocket "rcp" (lo stesso di Rocweb)
+   ====================================================================== */
+let T = null;
+function send(xml){
+  if(S.link !== "live" || !T){ say("Nessun collegamento: comando non inviato", true); return false; }
+  T.send(xml); return true;
+}
+function codes(){ return ` controlcode="${esc(store.get("ctrl",""))}" slavecode="${esc(store.get("slave",""))}" throttleid="${esc("banco-" + selName())}"`; }
+const cmd = {
+  swFlip: id => `<sw${codes()} cmd="flip" id="${esc(id)}" manualcmd="true"/>`,
+  swSet: (id, c) => `<sw${codes()} cmd="${c}" id="${esc(id)}" manualcmd="true"/>`,
+  sg: (id, c) => `<sg${codes()} cmd="${c}" id="${esc(id)}"/>`,
+  co: id => `<co${codes()} cmd="flip" id="${esc(id)}"/>`,
+  coSet: (id, on) => `<co${codes()} cmd="${on ? "on" : "off"}" id="${esc(id)}"/>`,
+  swService: (id, ok) => `<sw${codes()} cmd="${ok ? "open" : "close"}" id="${esc(id)}"/>`,
+  lcGoto: (id, bk) => `<lc${codes()} id="${esc(id)}" cmd="gotoblock" blockid="${esc(bk)}"/>`,
+  st: id => `<st${codes()} cmd="test" id="${esc(id)}"/>`,
+  bk: (id, state) => `<bk${codes()} id="${esc(id)}" state="${state}"/>`,
+  lcStop: id => `<lc${codes()} id="${esc(id)}" cmd="stop"/>`,
+  lcV0: id => `<lc${codes()} id="${esc(id)}" V="0" dir="${esc(P.lc[id]?.dir || "true")}"/>`,
+  lcGo: id => `<lc${codes()} id="${esc(id)}" cmd="go"/>`,
+  lcSpeed: (id, v, dir) => `<lc${codes()} id="${esc(id)}" V="${v}" dir="${dir}"/>`,
+  fn: (id, n, on) => `<fn${codes()} id="${esc(id)}" fnchanged="${n}"${n ? ` group="${Math.floor((n - 1) / 4) + 1}"` : ""} f${n}="${on}"/>`,
+  sys: c => `<sys${codes()} cmd="${c}" informall="true"/>`
+};
+
+class LiveTransport {
+  constructor(){ this.ws = null; this.retry = 0; this.hb = null; }
+  async plan(){ const r = await fetch("plan.xml?banco-" + Date.now(), {cache:"no-store"}); if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); }
+  async start(){
+    S.link = "connecting"; render();
+    try{ P = parsePlan(await this.plan()); onPlanLoaded(); }
+    catch(e){ this.fail("Impossibile leggere plan.xml: " + e.message); return; }
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    try{ this.ws = new WebSocket(`${proto}//${location.host}`, "rcp"); }catch(e){ this.fail(e.message); return; }
+    this.ws.onopen = () => {
+      this.retry = 0; S.link = "live"; S.lastMsg = Date.now(); render(); say(idleMsg());
+      this.ws.send('<sys cmd="getstate"/>');
+      clearInterval(this.hb);
+      this.hb = setInterval(() => {
+        if(this.ws && this.ws.readyState === 1) this.ws.send('<sys cmd="getstate"/>');
+        if(Date.now() - S.lastMsg > CONFIG.staleSec * 1000){ try{ this.ws.close(); }catch(e){} }
+      }, CONFIG.heartbeatSec * 1000);
+    };
+    this.ws.onmessage = ev => handleMessage(String(ev.data));
+    this.ws.onclose = () => this.fail();
+    this.ws.onerror = () => {};
+  }
+  fail(why){
+    clearInterval(this.hb); this.ws = null;
+    S.link = P ? "offline" : "connecting"; render();
+    if(!P && why) say(`Il banco deve essere aperto dal server web di Rocrail (http://pc-rocrail/banco.html). ${why}`, true, true);
+    const wait = Math.min(10000, 1000 * Math.pow(2, this.retry++));
+    clearTimeout(this.rt); this.rt = setTimeout(() => this.start(), wait);
+  }
+  send(xml){ if(this.ws && this.ws.readyState === 1) this.ws.send(xml); }
+}
+
+function handleMessage(msg){
+  S.lastMsg = Date.now();
+  const m = msg.match(/^\s*<([a-zA-Z]+)/); if(!m || !P) return;
+  let el; try{ el = new DOMParser().parseFromString(msg, "text/xml").documentElement; }catch(e){ return; }
+  if(!el || el.nodeName === "parsererror") return;
+  const a = {}; for(const at of el.attributes) a[at.name] = at.value;
+  const id = a.id;
+  switch(m[1]){
+    case "bk": if(P.bk[id]){
+        const was = P.bk[id].locid;
+        for(const k of ["state","locid","reserved","entering"]) if(k in a) P.bk[id][k] = a[k];
+        if(P.bk[id].locid && P.bk[id].locid !== was) S.since[id] = Date.now();
+        if(P.bk[id].locid && P.lc[P.bk[id].locid] && P.bk[id].reserved !== "true") P.lc[P.bk[id].locid].blockid = id;
+        const L = P.bk[id].locid;
+        if(L && occ(id) && L !== was){
+          const prev = S.lastBlk[L]; S.lastBlk[L] = id;
+          if(inPost(Z(P.bk[id]))) say(`${lcName(L)} su ${bkName(id)}`);
+          // il posto che ha dato il consenso lo libera quando il treno arriva nel suo territorio
+          if(prev && cs() && S.link === "live" && inPost(Z(P.bk[id]))){
+            const from = postOfBlock(prev), me = selName();
+            if(from !== me && pairExists(from, me) && hasConsent(from, me)){ send(cmd.coSet(coCons(from, me, "OK"), false)); say(`${lcName(L)} arrivato da ${from}: consenso liberato`); }
+          }
+        }
+      } break;
+    case "sw": if(P.sw[id]){ Object.assign(P.sw[id], a);
+        const sw = P.sw[id];
+        confirmPending("sw:" + id, isPL(sw) ? `${swName(id)}: barriere ${plClosed(sw) ? "abbassate" : "alzate"}` : `${swName(id)} in ${sw.state === "straight" ? "normale" : "rovescio"}`);
+        checkRoutePending(); } break;
+    case "sg": if(P.sg[id]) Object.assign(P.sg[id], a); break;
+    case "fb": if(P.fb[id]) P.fb[id].state = a.state; break;
+    case "co": if(P.co[id]) P.co[id].state = a.state; else if(id) P.co[id] = a; break;
+    case "st": if(P.st[id] && "status" in a) P.st[id].status = a.status; break;
+    case "lc": if(P.lc[id]) Object.assign(P.lc[id], a); else if(id) P.lc[id] = a; if(id === REG.id) regRender(); break;
+    case "fn": if(P.lc[id]){ for(const k in a) if(/^f\d+$/.test(k)) P.lc[id][k] = a[k]; if("f0" in a) P.lc[id].fn = a.f0; if(id === REG.id) regRender(); } break;
+    case "clock": if(a.time) S.clock = {t:+a.time, div:+(a.divider||1), at:Date.now()}; drawClock(); break;
+    case "state": if("power" in a) S.power = a.power === "true"; break;
+    case "sys":
+      if(a.cmd === "stop" || a.cmd === "ebreak") S.power = false;
+      if(a.cmd === "go") S.power = true;
+      if(a.cmd === "shutdown") S.link = "offline";
+      break;
+    case "model": if(["add","modify","remove","merge"].includes(a.cmd)) resyncSoon(); break;
+  }
+  render();
+}
+let resyncT = 0;
+function resyncSoon(){ clearTimeout(resyncT); resyncT = setTimeout(async () => {
+  try{ const keep = P; P = parsePlan(await T.plan()); if(!P.zlevel.length) P = keep; render(); say("Piano aggiornato da Rocview"); }catch(e){}
+}, 1500); }
+
+function markPending(key, label){
+  S.pending.set(key, Date.now()); render();
+  setTimeout(() => { if(S.pending.has(key)){ S.pending.delete(key); render(); say(`${label}: nessuna conferma da Rocrail`, true); } }, CONFIG.confirmSec * 1000);
+}
+function confirmPending(key, msg){ if(S.pending.has(key)){ S.pending.delete(key); if(msg) say(msg); } }
+function checkRoutePending(){
+  for(const key of [...S.pending.keys()]) if(key.startsWith("st:")){
+    const st = P.st[key.slice(3)];
+    if(st && routeFormed(st)) confirmPending(key, `Itinerario ${keyName(endKey(st.bka))} → ${keyName(endKey(st.bkb))} formato`);
+  }
+}
+
+/* ======================================================================
+   DEMO: simulatore locale del vostro piano (stessi messaggi di Rocrail)
+   ====================================================================== */
+class DemoTransport {
+  constructor(){
+    this.W = parsePlan(DEMO_PLAN_XML); this.down = false; this.power = true;
+    const W = this.W;
+    for(const b of Object.values(W.bk)){ b.state = b.state || "open"; b.locid = ""; b.reserved = "false"; b.entering = "false"; }
+    for(const s of Object.values(W.sw)) s.state = isPL(s) ? (CONFIG.plChiuso === "turnout" ? "straight" : "turnout") : (s.state || "straight");
+    for(const s of Object.values(W.sg)) s.state = s.state || "red";
+    for(const s of Object.values(W.st)) s.status = "0";
+    const start = { "ALn668 Padane":"CAS_bk2", "E645 004":"CRE_BIN1", "FLIRT":"BAZ_BIN2", "ALn668 FER":"VGN_BIN1", "L901":"CAS_TRONCOMERCI" };
+    for(const [lc, bk] of Object.entries(start)) if(W.lc[lc] && W.bk[bk]){ W.bk[bk].locid = lc; W.lc[lc].blockid = bk; W.lc[lc].dir = "true"; W.lc[lc].V = "0"; }
+    this.movers = ["ALn668 Padane","E645 004","FLIRT","ALn668 FER"].map((id,i) => ({id, next: Date.now() + 5000 + i*4000, stopped:false, busy:false, wait:0}));
+    this.plats = new Set(); for(const l of Object.values(W.location)) (l.blocks||"").split(",").forEach(b => { if(W.bk[b.trim()]) this.plats.add(b.trim()); });
+    this.clockT = Math.floor(new Date(2026,8,25,17,50).getTime()/1000); this.div = 2;
+    this.simReq = new Set(); this.nextReq = Date.now() + 25000;
+    setInterval(() => this.tick(), 500);
+  }
+  plan(){ return Promise.resolve(this.serialize()); }
+  // nella demo gli altri posti sono simulati: concedono i consensi e ogni tanto ne chiedono uno
+  postOf(bk){
+    const b = this.W.bk[bk]; if(!b) return null;
+    const raw = (this.W.zlevel.find(l => String(l.z) === String(b.z)) || {}).title, t = (CONFIG.nomi || {})[raw] || raw;
+    for(const [p, l] of Object.entries(CONFIG.posti || {})) if(l.some(n => norm(n) === norm(t))) return p;
+    return t;
+  }
+  setCo(id, st){ const c = this.W.co[id]; if(!c) return; c.state = st; this.emit(`<co id="${esc(id)}" state="${st}"/>`); }
+  serialize(){
+    const W = this.W, a = o => Object.entries(o).filter(([k,v]) => typeof v === "string").map(([k,v]) => ` ${k}="${esc(v)}"`).join("");
+    let x = "<plan>";
+    for(const z of W.zlevel) x += `<zlevel${a(z)}/>`;
+    for(const t of ["tk","sw","sg","bk","fb","co","tx","lc","location"]) for(const o of Object.values(W[t])) x += `<${t}${a(o)}/>`;
+    for(const s of Object.values(W.st)) x += `<st${a(s)}>${s.cmds.map(c => `<swcmd${a(c)}/>`).join("")}</st>`;
+    return x + "</plan>";
+  }
+  async start(){
+    S.link = "connecting"; render();
+    await new Promise(r => setTimeout(r, 350));
+    if(this.down){ this.fail(); return; }
+    P = parsePlan(this.serialize()); onPlanLoaded();
+    S.link = "live"; S.lastMsg = Date.now(); render(); say(idleMsg());
+    this.emit(`<state power="${this.power}"/>`); this.emitClock();
+  }
+  fail(){ S.link = P ? "offline" : "connecting"; render(); clearTimeout(this.rt); this.rt = setTimeout(() => this.start(), 3000); }
+  kill(){ this.down = true; this.fail(); }
+  revive(){ this.down = false; }
+  emit(xml){ if(!this.down) setTimeout(() => { if(!this.down) handleMessage(xml); }, 30); }
+  emitClock(){ this.emit(`<clock cmd="sync" time="${Math.floor(this.clockT)}" divider="${this.div}"/>`); }
+  setBk(id, o){ const b = this.W.bk[id]; Object.assign(b, o); this.emit(`<bk id="${esc(id)}" state="${b.state}" locid="${esc(b.locid)}" reserved="${b.reserved}" entering="${b.entering}"/>`); }
+  setLc(id, o){ Object.assign(this.W.lc[id], o); const l = this.W.lc[id]; this.emit(`<lc id="${esc(id)}" blockid="${esc(l.blockid||"")}" destblockid="${esc(l.destblockid||"")}" V="${l.V||0}" dir="${l.dir||"true"}" blockenterside="${l.blockenterside||"true"}"/>`); }
+  setSw(id, state, delay){ setTimeout(() => { this.W.sw[id].state = state; this.emit(`<sw id="${esc(id)}" state="${state}"/>`); }, delay); }
+  setSg(id, state){ if(this.W.sg[id]){ this.W.sg[id].state = state; this.emit(`<sg id="${esc(id)}" state="${state}"/>`); } }
+  applyRoute(st, stagger){
+    st.cmds.forEach((c,i) => {
+      if(this.W.sw[c.id]) this.setSw(c.id, c.cmd, stagger ? 220*(i+1) : 0);
+      else if(this.W.sg[c.id]) this.setSg(c.id, c.cmd === "aspect" ? "green" : c.cmd);
+    });
+  }
+  send(xml){
+    if(this.down) return;
+    const el = new DOMParser().parseFromString(xml, "text/xml").documentElement, g = n => el.getAttribute(n), W = this.W, tag = el.nodeName;
+    if(tag === "sw" && W.sw[g("id")] && (g("cmd") === "close" || g("cmd") === "open")){
+      const s = W.sw[g("id")]; s.operable = g("cmd") === "open" ? "true" : "false";
+      this.emit(`<sw id="${esc(s.id)}" state="${s.state}" operable="${s.operable}"/>`); return;
+    }
+    if(tag === "sw" && W.sw[g("id")]){
+      const s = W.sw[g("id")], c = g("cmd");
+      this.setSw(s.id, c === "flip" ? (s.state === "straight" ? "turnout" : "straight") : c, isPL(s) ? 900 : 350);
+    }
+    if(tag === "sg" && W.sg[g("id")]) this.setSg(g("id"), g("cmd") === "flip" ? (W.sg[g("id")].state === "red" ? "green" : "red") : g("cmd"));
+    if(tag === "co" && W.co[g("id")]){
+      const id = g("id"), c = W.co[id], cm = g("cmd");
+      this.setCo(id, cm === "on" ? "on" : cm === "off" ? "off" : (c.state === "on" ? "off" : "on"));
+      if(/_RIC$/.test(id) && W.co[id].state === "on" && !this.simReq.has(id))
+        setTimeout(() => { if(W.co[id].state === "on"){ this.setCo(id, "off"); this.setCo(id.replace(/_RIC$/, "_OK"), "on"); } }, 3000);
+      if(/_RIC$/.test(id) && W.co[id].state === "off") this.simReq.delete(id);
+    }
+    if(tag === "st" && W.st[g("id")]) this.applyRoute(W.st[g("id")], true);
+    if(tag === "bk" && W.bk[g("id")] && g("state")) this.setBk(g("id"), {state: g("state")});
+    if(tag === "fn" && W.lc[g("id")]){ const L = W.lc[g("id")]; let x = `<fn id="${esc(L.id)}"`; for(const at of el.attributes) if(/^f\d+$/.test(at.name)){ L[at.name] = at.value; x += ` ${at.name}="${at.value}"`; } this.emit(x + "/>"); }
+    if(tag === "lc" && W.lc[g("id")] && g("V") !== null && !g("cmd")){
+      const L = W.lc[g("id")], m = this.movers.find(x => x.id === L.id);
+      if(m){ m.stopped = true; }
+      this.manual = this.manual || {};
+      L.V = g("V"); if(g("dir")) L.dir = g("dir");
+      this.manual[L.id] = this.manual[L.id] || {acc: 0};
+      this.setLc(L.id, {});
+      return;
+    }
+    if(tag === "lc" && W.lc[g("id")]){
+      const m = this.movers.find(x => x.id === g("id"));
+      if(g("cmd") === "stop" || g("V") === "0"){ if(m) m.stopped = true; this.setLc(g("id"), {V:"0"}); }
+      if(g("cmd") === "go" && m){ m.stopped = false; m.next = Date.now() + 1500; }
+      if(g("cmd") === "gotoblock" && W.bk[g("blockid")]){
+        let mm = m || (this.movers.push({id: g("id"), next: 0, stopped: false, busy: false, wait: 0}), this.movers[this.movers.length - 1]);
+        mm.stopped = false; mm.next = Date.now() + 1500; mm.wait = -30;
+        this.setLc(g("id"), {destblockid: g("blockid")});
+      }
+    }
+    if(tag === "sys"){
+      if(g("cmd") === "getstate") this.emit(`<state power="${this.power}"/>`);
+      if(g("cmd") === "ebreak" || g("cmd") === "stop"){ this.power = false; this.emit(`<sys cmd="${g("cmd")}"/>`); this.emit(`<state power="false"/>`); }
+      if(g("cmd") === "go"){ this.power = true; this.emit(`<sys cmd="go"/>`); this.emit(`<state power="true"/>`); }
+    }
+  }
+  path(from, to){
+    const W = this.W, prev = {[from]:null}, q = [from];
+    while(q.length){ const b = q.shift(); if(b === to) break;
+      for(const st of Object.values(W.st)) if(st.bka === b && W.bk[st.bkb] && !(st.bkb in prev) && !st.cmds.some(c => W.sw[c.id] && W.sw[c.id].operable === "false")){ prev[st.bkb] = st; q.push(st.bkb); } }
+    if(!(to in prev)) return null;
+    const out = []; for(let b = to; prev[b]; b = prev[b].bka) out.unshift(prev[b]); return out;
+  }
+  tick(){
+    const now = Date.now(), W = this.W;
+    const before = Math.floor(this.clockT/60); this.clockT += 0.5 * this.div;
+    if(Math.floor(this.clockT/60) !== before) this.emitClock();
+    if(this.down || !this.power) return;
+    // loco in manovra: avanzano di blocco in blocco seguendo i deviatoi come sono messi
+    for(const [id, mm] of Object.entries(this.manual || {})){
+      const L = W.lc[id], v = +L.V || 0; if(!v || !L.blockid) continue;
+      mm.acc += v * .5;
+      if(mm.acc < 220) continue;
+      mm.acc = 0;
+      const st = Object.values(W.st).find(st => st.bka === L.blockid && W.bk[st.bkb] && !W.bk[st.bkb].locid && W.bk[st.bkb].reserved !== "true" &&
+        st.cmds.filter(c => W.sw[c.id] && !isPL(W.sw[c.id])).every(c => W.sw[c.id].state === c.cmd));
+      if(!st) continue;
+      this.setBk(st.bkb, {locid: id, reserved: "false", entering: "false"}); this.setBk(st.bka, {locid: ""});
+      this.setLc(id, {blockid: st.bkb});
+    }
+    if(now > this.nextReq && W.co.CONS_ATTIVO && W.co.CONS_ATTIVO.state === "on"){
+      this.nextReq = now + 45000 + Math.random() * 30000;
+      const cand = [];
+      for(const [a,b] of (CONFIG.consensi || [])) for(const [x,y] of [[a,b],[b,a]]){
+        const r = coCons(x,y,"RIC"), k = coCons(x,y,"OK"), r2 = coCons(y,x,"RIC"), k2 = coCons(y,x,"OK");
+        if(W.co[r] && [r,k,r2,k2].every(id => W.co[id] && W.co[id].state !== "on")) cand.push(r);
+      }
+      const r = cand[Math.floor(Math.random() * cand.length)];
+      if(r){ this.simReq.add(r); this.setCo(r, "on"); setTimeout(() => { if(W.co[r].state === "on"){ this.setCo(r, "off"); this.simReq.delete(r); } }, 30000); }
+    }
+    for(const m of this.movers){
+      if(m.stopped || m.busy || now < m.next) continue;
+      const lc = W.lc[m.id], at = lc.blockid;
+      if(!lc.destblockid || lc.destblockid === at){
+        const opts = [...this.plats].filter(b => W.bk[b].z !== W.bk[at].z && this.path(at, b));
+        if(!opts.length){ m.next = now + 5000; continue; }
+        this.setLc(m.id, {destblockid: opts[Math.floor(Math.random()*opts.length)]});
+      }
+      const p = this.path(at, lc.destblockid), st = p && p[0];
+      const free = st && W.bk[st.bkb].state !== "closed" && !W.bk[st.bkb].locid && W.bk[st.bkb].reserved !== "true" &&
+        !Object.values(W.st).some(o => o.status === "1" && o.cmds.some(c => st.cmds.some(d => d.id === c.id && W.sw[c.id] && !isPL(W.sw[c.id]))));
+      if(!free){ m.wait += 1; m.next = now + 2000; if(m.wait > 12){ m.wait = 0; this.setLc(m.id, {destblockid:""}); } continue; }
+      if(m.wait < 0) m.wait = 0;
+      m.wait = 0; m.busy = true;
+      st.status = "1"; this.emit(`<st id="${esc(st.id)}" status="1"/>`);
+      this.applyRoute(st, false);
+      const pls = st.cmds.filter(c => W.sw[c.id] && isPL(W.sw[c.id]));
+      pls.forEach(c => this.setSw(c.id, CONFIG.plChiuso, 0));
+      this.setBk(st.bkb, {reserved:"true", locid: m.id});
+      this.setLc(m.id, {V:"60", blockenterside: Math.random() < .5 ? "true" : "false"});
+      const hop = () => {
+        if(m.stopped || !this.power){ setTimeout(hop, 1000); return; }
+        this.setBk(st.bkb, {entering:"true"});
+        setTimeout(() => {
+          this.setBk(st.bkb, {reserved:"false", entering:"false", locid: m.id});
+          this.setBk(st.bka, {locid:""});
+          st.status = "0"; this.emit(`<st id="${esc(st.id)}" status="0"/>`);
+          for(const c of st.cmds) if(W.sg[c.id]) this.setSg(c.id, "red");
+          pls.forEach(c => this.setSw(c.id, CONFIG.plChiuso === "turnout" ? "straight" : "turnout", 600));
+          const pa = this.postOf(st.bka), pb = this.postOf(st.bkb), okId = coCons(pa, pb, "OK");
+          if(pa !== pb && W.co[okId] && W.co[okId].state === "on") setTimeout(() => this.setCo(okId, "off"), 800);
+          const arrived = st.bkb === lc.destblockid;
+          this.setLc(m.id, {blockid: st.bkb, V: arrived ? "0" : "60", destblockid: arrived ? "" : lc.destblockid});
+          m.busy = false; m.next = Date.now() + (arrived ? 14000 + Math.random()*16000 : 900);
+        }, 3200);
+      };
+      setTimeout(hop, 2600);
+    }
+  }
+}
+
+/* ======================================================================
+   AVVIO, SCELTA STAZIONE, INTERAZIONI
+   ====================================================================== */
+function onPlanLoaded(){
+  if(!P.zlevel.length) P.zlevel = [{z:"0", title:"Plastico"}];
+  let sel = null;
+  if(params.get("posto")){ const p = Object.keys(CONFIG.posti || {}).find(p => norm(p) === norm(params.get("posto"))); if(p) sel = "posto:" + p; }
+  else if(params.get("stazione")){ const z = zByName(params.get("stazione")); if(z) sel = "z:" + z; }
+  else if(params.get("z")) sel = "z:" + params.get("z");
+  if(!sel) sel = store.get("sel", null);
+  if(S.zs.length && !sel) sel = S.post ? "posto:" + S.post : "z:" + S.z;
+  if(sel && select(sel)) document.body.classList.remove("picking");
+  else openPicker();
+  for(const b of Object.values(P.bk)) if(b.locid){ if(!S.since[b.id]) S.since[b.id] = Date.now(); if(b.reserved !== "true") S.lastBlk[b.locid] = b.id; }
+  render();
+}
+function openPicker(){
+  document.body.classList.add("picking");
+  const posts = Object.entries(CONFIG.posti || {}).filter(([p, l]) => l.map(zByName).some(Boolean)).map(([p, l]) =>
+    `<button class="plate" data-sel="posto:${esc(p)}">Posto di ${esc(p)}<small>${esc(l.join(", "))}</small></button>`).join("");
+  setHTML($("#pickerKeys"), posts + P.zlevel.filter(l => hasTrack(String(l.z ?? "0"))).map(l => {
+    const zz = String(l.z ?? "0");
+    const n = Object.values(P.bk).filter(b => Z(b) === zz).length;
+    const s = Object.values(P.sw).filter(b => Z(b) === zz && !isPL(b)).length;
+    return `<button class="plate" data-sel="z:${esc(zz)}">${esc(zTitle(zz))}<small>${n} binari, ${s} deviatoi</small></button>`;
+  }).join(""));
+}
+
+/* pressione lunga sul binario = scheda del binario */
+let longT = 0, longFired = false;
+$("#schema").addEventListener("pointerdown", e => {
+  const t = e.target.closest("[data-bk],[data-sw]"); longFired = false; if(!t) return;
+  longT = setTimeout(() => { longFired = true; t.dataset.bk ? openBlock(t.dataset.bk) : openSwitch(t.dataset.sw); }, 650);
+});
+["pointerup","pointerleave","pointercancel"].forEach(ev => $("#schema").addEventListener(ev, () => clearTimeout(longT)));
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-sel],[data-sw],[data-pl],[data-sg],[data-co],[data-nx],[data-cons]");
+  if(!t) return;
+  if(t.dataset.sel !== undefined){ if(select(t.dataset.sel)){ document.body.classList.remove("picking"); render(); say(idleMsg()); } return; }
+  if(longFired){ longFired = false; return; }
+  if(!cs()){ if(t.dataset.bk) openBlock(t.dataset.bk); return; }
+  if(S.link !== "live"){ say("Nessun collegamento con Rocrail", true); return; }
+  if(t.dataset.nx){ nxTap(t.dataset.nx); return; }
+  if(t.dataset.cons){ openConsent(t.dataset.cons); return; }
+  if(t.dataset.sw){
+    const id = t.dataset.sw, lb = swLockedBy(id), sw = P.sw[id];
+    if(swOut(sw)){ say(`${swName(id)} è fuori servizio. Tenete premuto per rimetterlo in servizio`, true); return; }
+    if(lb){ say(`${swName(id)} è bloccato da un itinerario in uso`, true); return; }
+    if(sw.blockid && occ(sw.blockid)){ say(`${swName(id)}: binario occupato`, true); return; }
+    if(send(cmd.swFlip(id))){ markPending("sw:" + id, swName(id)); say(`${swName(id)}: comando inviato`, false, true); }
+  }
+  else if(t.dataset.pl) openPL(t.dataset.pl);
+  else if(t.dataset.sg) openSignal(t.dataset.sg);
+  else if(t.dataset.co){ if(send(cmd.co(t.dataset.co))) say(`${coName(P.co[t.dataset.co])}: comando inviato`); }
+});
+$("#annulla").onclick = nxCancel;
+
+function ctlDialog(title, body, actions){
+  $("#ctlTitle").textContent = title; setHTML($("#ctlBody"), body); $("#ctlBody").onclick = null;
+  setHTML($("#ctlActions"), actions.map((a,i) => `<button class="btn ${a.cls||""}" data-i="${i}" ${a.dis ? "disabled" : ""}>${esc(a.label)}</button>`).join("") + `<button class="btn" data-i="x">Chiudi</button>`);
+  $("#ctlActions").onclick = e => { const i = e.target.dataset.i; if(i === undefined) return; $("#dlgCtl").close(); if(i !== "x") actions[+i].run(); };
+  $("#dlgCtl").showModal();
+}
+function openPL(id){
+  const sw = P.sw[id], chiuso = plClosed(sw), aperto = CONFIG.plChiuso === "turnout" ? "straight" : "turnout";
+  const inUse = Object.values(P.st).some(st => st.status === "1" && st.cmds.some(c => c.id === id));
+  ctlDialog(swName(id), `<p>Barriere ${chiuso ? "abbassate" : "alzate"}.</p>${inUse ? `<p class="note">Un treno sta usando un itinerario che passa di qui: alzare le barriere ora non è consigliato.</p>` : ""}`, [
+    {label:"Abbassa barriere", cls:"primary", dis:chiuso, run(){ if(send(cmd.swSet(id, CONFIG.plChiuso))){ markPending("sw:" + id, swName(id)); say(`${swName(id)}: abbasso le barriere`, false, true); } }},
+    {label:"Alza barriere", cls: inUse ? "warn" : "", dis:!chiuso, run(){ if(send(cmd.swSet(id, aperto))){ markPending("sw:" + id, swName(id)); say(`${swName(id)}: alzo le barriere`, false, true); } }}
+  ]);
+}
+function openSignal(id){
+  const sg = P.sg[id], st = sg.state || "red", three = +(sg.aspects || 2) >= 3;
+  const now = {red:"via impedita", green:"via libera", yellow:"via libera con rallentamento", white:"manovra"}[st] || st;
+  const acts = [
+    {label:"Via impedita", cls:"warn", dis: st === "red", run(){ if(send(cmd.sg(id, "red"))) say(`${sgName(id)}: via impedita`); }},
+    {label:"Via libera", cls:"primary", dis: st === "green", run(){ if(send(cmd.sg(id, "green"))) say(`${sgName(id)}: via libera`); }}
+  ];
+  if(three) acts.splice(1, 0, {label:"Rallentamento", dis: st === "yellow", run(){ if(send(cmd.sg(id, "yellow"))) say(`${sgName(id)}: via libera con rallentamento`); }});
+  ctlDialog(sgName(id), `<p>Segnale ad ala, ora a ${esc(now)}.</p><p class="note">Di norma i segnali li comanda Rocrail con gli itinerari. Il comando manuale resta finché Rocrail non lo cambia.</p>`, acts);
+}
+function openBlock(id){
+  const b = P.bk[id], ok = cs() && S.link === "live", lc = b.locid ? P.lc[b.locid] || {} : null;
+  let body = `<p>${lc ? `Occupato da <b>${esc(lcName(b.locid))}</b>` : isRes(id) ? "Prenotato" : "Libero"}${isClosed(id) ? ", binario chiuso" : ""}.</p>`;
+  if(lc && lc.destblockid && P.bk[lc.destblockid]) body += `<p class="note">Destinazione: ${esc(bkName(lc.destblockid))}, ${esc(zTitle(zOf(lc.destblockid)))}</p>`;
+  const acts = [];
+  if(ok){
+    acts.push(isClosed(id) ? {label:"Riapri binario", run(){ send(cmd.bk(id, "open")); }} : {label:"Chiudi binario", run(){ send(cmd.bk(id, "closed")); }});
+    if(lc){ acts.unshift({label:"Partenza…", cls:"primary", run(){ openDeparture(id); }});
+            acts.splice(1, 0, {label:"Manovra", run(){ openReg(b.locid); }});
+            acts.push({label:`Ferma ${lcName(b.locid)}`, cls:"warn", run(){ send(cmd.lcStop(b.locid)); send(cmd.lcV0(b.locid)); say(`${lcName(b.locid)}: arresto inviato`); }});
+            acts.push({label:"Riparti", run(){ send(cmd.lcGo(b.locid)); }}); }
+  }
+  ctlDialog(`${bkName(id)}, ${zTitle(zOf(id))}`, body, acts);
+}
+
+function openSwitch(id){
+  const sw = P.sw[id]; if(!sw || isPL(sw)) return;
+  const guasto = swOut(sw), ok = cs() && S.link === "live", lb = swLockedBy(id);
+  const acts = ok ? [ guasto
+    ? {label:"Rimetti in servizio", cls:"primary", run(){ if(send(cmd.swService(id, true))) say(`${swName(id)}: rimesso in servizio`); }}
+    : {label:"Metti fuori servizio", cls:"warn", dis: !!lb, run(){ if(send(cmd.swService(id, false))) say(`${swName(id)}: fuori servizio`); }} ] : [];
+  ctlDialog(swName(id), `<p>${guasto ? "Fuori servizio: nessun itinerario che lo usa può essere formato, né dal banco né da Rocrail." : `In servizio, posizione ${sw.state === "straight" ? "normale" : "rovescia"}.`}</p>${lb && !guasto ? `<p class="note">È impegnato da un itinerario in uso: si potrà mettere fuori servizio quando il treno sarà passato.</p>` : ""}`, acts);
+}
+function openDeparture(fromBk){
+  const b = P.bk[fromBk], L = b && b.locid; if(!L) return;
+  // destinazioni: i binari di stazione di tutta la linea, raggruppati per stazione
+  const groups = {};
+  for(const l of Object.values(P.location)) for(const bk of (l.blocks || "").split(",").map(s => s.trim())){
+    if(!P.bk[bk] || bk === fromBk) continue;
+    const z = zOf(bk); (groups[z] = groups[z] || new Set()).add(bk);
+  }
+  let html = `<p>Scegliete dove deve andare ${esc(lcName(L))}. Rocrail sceglie il percorso e porta il treno a destinazione in automatico.</p>`;
+  for(const z of Object.keys(groups).sort((a,b) => +a - +b)){
+    html += `<p class="note" style="margin-top:12px">${esc(zTitle(z))}</p><div class="row" style="margin-top:4px">`;
+    for(const bk of [...groups[z]].sort()){
+      const miss = missingConsents(fromBk, bk), busy = occ(bk) || isRes(bk) || isClosed(bk);
+      const why = miss === null ? "nessun percorso" : miss.length ? `manca consenso ${miss.join(", ")}` : busy ? (isClosed(bk) ? "chiuso" : "occupato") : "";
+      html += `<button class="btn" data-go="${esc(bk)}" ${why ? "disabled" : ""} style="flex:0 1 auto">${esc(bkName(bk))}${why ? `<br><small style="font-weight:400">${esc(why)}</small>` : ""}</button>`;
+    }
+    html += `</div>`;
+  }
+  ctlDialog(`Partenza di ${lcName(L)}`, html, []);
+  $("#ctlBody").onclick = e => {
+    const t = e.target.closest("[data-go]"); if(!t || t.disabled) return;
+    const dest = t.dataset.go; $("#dlgCtl").close();
+    if(send(cmd.lcGoto(L, dest))){ send(cmd.lcGo(L)); say(`${lcName(L)} in partenza per ${zTitle(zOf(dest))}, ${bkName(dest)}`); }
+  };
+}
+function openConsent(other){
+  const me = selName(), c = consState(other);
+  const out = kind => coCons(me, other, kind), inc = kind => coCons(other, me, kind);
+  if(c.ricIn){
+    ctlDialog(`Richiesta da ${other}`, `<p>${esc(other)} chiede il consenso per mandare un treno verso ${esc(me)}.</p>${c.okOut ? `<p class="note">Non potete concederlo: avete voi un consenso verso ${esc(other)} ancora in uso.</p>` : ""}`, [
+      {label:"Concedi", cls:"primary", dis: c.okOut, run(){ send(cmd.coSet(inc("OK"), true)); send(cmd.coSet(inc("RIC"), false)); say(`Consenso concesso a ${other}`); }},
+      {label:"Rifiuta", cls:"warn", run(){ send(cmd.coSet(inc("RIC"), false)); say(`Consenso rifiutato a ${other}`); }}]);
+  } else if(c.okOut){
+    ctlDialog(`Consenso da ${other}`, `<p>Potete mandare un treno verso ${esc(other)}. Il consenso si libera da solo quando il treno arriva.</p>`, [
+      {label:"Rinuncia al consenso", cls:"warn", run(){ send(cmd.coSet(out("OK"), false)); say(`Consenso verso ${other} restituito`); }}]);
+  } else if(c.ricOut){
+    ctlDialog(`Richiesta a ${other}`, `<p>In attesa che ${esc(other)} conceda il consenso.</p>`, [
+      {label:"Annulla richiesta", cls:"warn", run(){ send(cmd.coSet(out("RIC"), false)); say("Richiesta annullata"); }}]);
+  } else if(c.okIn){
+    const onLine = Object.values(P.st).some(st => st.status === "1" && postOfBlock(st.bka) === other && inPost(zOf(st.bkb)));
+    ctlDialog(`Consenso dato a ${other}`, `<p>${esc(other)} può mandarvi un treno. Il consenso si libera da solo all'arrivo.</p>${onLine ? `<p class="note">C'è un treno in viaggio su questa tratta.</p>` : ""}`, [
+      {label:"Revoca il consenso", cls:"warn", dis: onLine, run(){ send(cmd.coSet(inc("OK"), false)); say(`Consenso a ${other} revocato`); }}]);
+  } else {
+    if(c.okIn){ say(`Avete già dato il consenso a ${other}`, true); return; }
+    if(send(cmd.coSet(out("RIC"), true))) say(`Consenso chiesto a ${other}`, false, true);
+  }
+}
+/* ======================================================================
+   REGOLATORE DI MANOVRA: solo per le loco che si trovano nelle stazioni del posto
+   ====================================================================== */
+const REG = { id:null, v:0, lastSend:0, t:0 };
+function postLocos(){
+  const out = new Set();
+  for(const b of Object.values(P.bk)) if(b.locid && b.reserved !== "true" && inPost(Z(b))) out.add(b.locid);
+  for(const [L, bk] of Object.entries(S.lastBlk)) if(P.lc[L] && P.bk[bk] && inPost(zOf(bk)) && !Object.values(P.bk).some(b => b.locid === L && !inPost(Z(b)))) out.add(L);
+  return [...out].filter(L => P.lc[L]);
+}
+function locoWhere(L){
+  const b = Object.values(P.bk).find(b => b.locid === L && b.reserved !== "true");
+  if(b) return `${bkName(b.id)}, ${zTitle(Z(b))}`;
+  const last = S.lastBlk[L]; return last && P.bk[last] ? `ultima posizione ${bkName(last)}, ${zTitle(zOf(last))}` : "non sul tracciato";
+}
+// velocità piena: il regolatore arriva alla velocità massima impostata in Rocrail per la loco
+const regCap = L => Math.max(5, Math.round(+(P.lc[L] || {}).V_max || 100));
+function chooseReg(){
+  // tutte le loco dell'archivio Rocrail: prima quelle del posto, poi le altre in ordine di nome
+  const mine = new Set(postLocos());
+  const all = Object.values(P.lc).map(l => l.id).sort((a, b) => (mine.has(b) - mine.has(a)) || lcName(a).localeCompare(lcName(b), "it", {numeric:true}));
+  if(!all.length){ say("Nessuna locomotiva nell'archivio di Rocrail", true); return; }
+  const btn = L => `<button class="btn" data-reg="${esc(L)}" data-nome="${esc(norm(lcName(L) + " " + L + " " + (P.lc[L].addr || "")))}" style="flex:0 1 auto">${esc(lcName(L))}${P.lc[L].addr ? ` <small style="font-weight:400">ind. ${esc(P.lc[L].addr)}</small>` : ""}<br><small style="font-weight:400">${esc(locoWhere(L))}</small></button>`;
+  const mineL = all.filter(L => mine.has(L)), rest = all.filter(L => !mine.has(L));
+  ctlDialog("Manovra", `<label for="regCerca">Cerca per nome o indirizzo</label><input id="regCerca" type="search" autocomplete="off">
+    ${mineL.length ? `<p class="note" style="margin-top:12px">Nelle stazioni di questo posto</p><div class="row" style="margin-top:4px">${mineL.map(btn).join("")}</div>` : ""}
+    <p class="note" style="margin-top:12px">Tutte le locomotive</p><div class="row" style="margin-top:4px">${rest.map(btn).join("")}</div>`, []);
+  $("#regCerca").oninput = e => { const q = norm(e.target.value); $("#ctlBody").querySelectorAll("[data-reg]").forEach(b => b.style.display = !q || b.dataset.nome.includes(q) ? "" : "none"); };
+  $("#ctlBody").onclick = e => { const t = e.target.closest("[data-reg]"); if(t){ $("#dlgCtl").close(); openReg(t.dataset.reg); } };
+}
+function openReg(L){
+  if(!cs() || S.link !== "live" || !P.lc[L]) return;
+  if(!postLocos().includes(L)) say(`${lcName(L)}: attenzione, non è nelle stazioni di questo posto`, true);
+  if(REG.id && REG.id !== L) regStop();
+  const lc = P.lc[L];
+  if(["auto","wait","halfauto"].includes(lc.mode) || lc.destblockid){ send(cmd.lcStop(L)); say(`${lcName(L)}: tolta dall'automatico per la manovra`); }
+  REG.id = L; REG.v = 0; send(cmd.lcSpeed(L, 0, lc.dir || "true"));
+  $("#reg").hidden = false; $("#reg").classList.toggle("rt3", store.get("regTipo","leva") === "manopola"); rtBuild(); regRender();
+}
+function regStop(){ if(REG.id){ REG.v = 0; send(cmd.lcSpeed(REG.id, 0, P.lc[REG.id]?.dir || "true")); regRender(); } }
+function regClose(){ regStop(); REG.id = null; $("#reg").hidden = true; }
+function regSet(v){
+  if(!REG.id) return;
+  const cap = regCap(REG.id); v = Math.max(0, Math.min(cap, Math.round(v)));
+  if(v === REG.v) return;
+  REG.v = v; regRender();
+  // al massimo un comando ogni 150 ms mentre si muove la leva, l'ultimo valore arriva sempre
+  clearTimeout(REG.t);
+  const go = () => { REG.lastSend = Date.now(); send(cmd.lcSpeed(REG.id, REG.v, P.lc[REG.id]?.dir || "true")); };
+  const wait = 150 - (Date.now() - REG.lastSend);
+  if(wait <= 0) go(); else REG.t = setTimeout(go, wait);
+}
+function regRender(){
+  if(!REG.id) return;
+  const L = REG.id, lc = P.lc[L] || {}, cap = regCap(L), dir = lc.dir !== "false";
+  $("#regNome").textContent = lcName(L);
+  $("#regV").textContent = REG.v;
+  $("#regMax").textContent = `max ${cap}`;
+  const pct = cap ? REG.v / cap : 0, leva = $("#leva");
+  $("#levaPomo").style.bottom = `calc(10px + (100% - 20px) * ${pct})`;
+  $("#levaFill").style.height = `calc((100% - 20px) * ${pct})`;
+  leva.setAttribute("aria-valuemax", cap); leva.setAttribute("aria-valuenow", REG.v);
+  $("#regDir").textContent = dir ? "▲ Avanti" : "▼ Indietro";
+  $("#regLuciL").className = "lamp" + (lc.fn === "true" || lc.f0 === "true" ? " a" : "");
+  setHTML($("#regFn"), [1,2,3,4].map(n => `<button data-fnr="${n}" aria-pressed="${lc["f" + n] === "true"}">F${n}</button>`).join(""));
+  const actual = +lc.V || 0;
+  $("#regNota").textContent = S.link !== "live" ? "Collegamento perso: la loco potrebbe essere ancora in movimento. Usate l'alt generale se serve."
+    : (Math.abs(actual - REG.v) > 2 && Date.now() - REG.lastSend > 1500) ? `Rocrail segnala velocità ${actual}` : "";
+  rtRender();
+}
+/*TRASF-INIZIO*/
+/* ======================================================================
+   TRASFORMATORE DI FANTASIA, stile anni '60 (disegno originale)
+   Cassa in bachelite, pannello in alluminio spazzolato, manovella con il
+   perno in alto e la leva che scende sulla scala, levette per le funzioni.
+   Usato da banco.html (compatto) e regolatore.html (a tutta pagina).
+   ====================================================================== */
+function faceSVG(cfg){
+  const W = 200, H = cfg.h, full = !!cfg.full;
+  const K = { cx: 100, cy: full ? 84 : 70, r: full ? 108 : 100, a0: -46, a1: 46 };
+  const pol = (a, r) => [K.cx + Math.sin(a * Math.PI / 180) * r, K.cy + Math.cos(a * Math.PI / 180) * r];
+  // scala: fascia a settori dal verde al rosso, tacche e numeri 0–10
+  let scala = "";
+  const cols = ["#3E8E4E","#4F9A48","#6BA542","#8DAE3A","#B1B233","#D0A92C","#DE9227","#E07823","#DA5C22","#CF4020"];
+  for(let i = 0; i < 10; i++){
+    const aA = K.a0 + (K.a1 - K.a0) * i / 10, aB = K.a0 + (K.a1 - K.a0) * (i + 1) / 10;
+    const [x1, y1] = pol(aA, K.r - 6), [x2, y2] = pol(aB, K.r - 6), [x3, y3] = pol(aB, K.r + 6), [x4, y4] = pol(aA, K.r + 6);
+    scala += `<path d="M${x1} ${y1} A${K.r - 6} ${K.r - 6} 0 0 0 ${x2} ${y2} L${x3} ${y3} A${K.r + 6} ${K.r + 6} 0 0 1 ${x4} ${y4}Z" fill="${cols[i]}" stroke="#2A2A2A" stroke-width=".5"/>`;
+  }
+  for(let i = 0; i <= 10; i++){
+    const a = K.a0 + (K.a1 - K.a0) * i / 10, [x1, y1] = pol(a, K.r + 7), [x2, y2] = pol(a, K.r + (i % 5 ? 11 : 14)), [tx, ty] = pol(a, K.r - 17);
+    scala += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#222" stroke-width="${i % 5 ? .8 : 1.4}"/>`;
+    if(i % 2 === 0) scala += `<text x="${tx}" y="${ty + 3}" font-size="8" font-weight="700" fill="#222" text-anchor="middle" font-family="sans-serif">${i}</text>`;
+  }
+  const vite = (x, y) => `<g><circle cx="${x}" cy="${y}" r="3.2" fill="url(#tCromo)" stroke="#555" stroke-width=".5"/><line x1="${x - 2.2}" y1="${y}" x2="${x + 2.2}" y2="${y}" stroke="#555" stroke-width=".8"/></g>`;
+  const spia = (id, x, y, col, label) => `<g id="${id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="15" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="9" fill="url(#tCromo)" stroke="#666" stroke-width=".6"/><circle id="${id}L" cx="${x}" cy="${y}" r="6" fill="#3A2A1E" data-on="${col}"/>
+      <circle cx="${x - 2}" cy="${y - 2}" r="1.6" fill="#fff" opacity=".55"/>
+      <text x="${x}" y="${y + 20}" font-size="7" letter-spacing=".8" font-weight="700" fill="#2B2B2B" text-anchor="middle" font-family="sans-serif">${label}</text></g>`;
+  const levetta = (n, x, y) => `<g class="fn" data-fn="${n}" data-x="${x}" data-y="${y}" style="cursor:pointer">
+      <rect x="${x - 16}" y="${y - 22}" width="34" height="56" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="7.5" fill="url(#tCromo)" stroke="#666" stroke-width=".6"/>
+      <path d="M${x - 5.2} ${y - 3} L${x} ${y - 6} L${x + 5.2} ${y - 3} V${y + 3} L${x} ${y + 6} L${x - 5.2} ${y + 3}Z" fill="#B9B9B9" stroke="#777" stroke-width=".5"/>
+      <g id="tFn${n}"><rect x="${x - 2.2}" y="${y - 17}" width="4.4" height="17" rx="2.2" fill="url(#tCromoV)" stroke="#6A6A6A" stroke-width=".4"/><circle cx="${x}" cy="${y - 17}" r="3" fill="url(#tCromo)" stroke="#6A6A6A" stroke-width=".4"/></g>
+      <circle id="tFnL${n}" cx="${x + 12}" cy="${y}" r="2.4" fill="#2E3A2E"/>
+      <text x="${x}" y="${y + 29}" font-size="7.5" font-weight="700" fill="#2B2B2B" text-anchor="middle" font-family="sans-serif">F${n}</text></g>`;
+  const yDir = H - 42, yVel = K.cy + K.r + 34;
+  const svg = `
+  <defs>
+    <linearGradient id="tBach" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A3E2B"/><stop offset=".55" stop-color="#3A271A"/><stop offset="1" stop-color="#24170F"/></linearGradient>
+    <linearGradient id="tAllu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9DBD6"/><stop offset=".5" stop-color="#EEEFEB"/><stop offset="1" stop-color="#D2D4CF"/></linearGradient>
+    <pattern id="tSpazz" width="200" height="1.4" patternUnits="userSpaceOnUse"><rect width="200" height="1.4" fill="url(#tAllu)"/><rect y=".7" width="200" height=".25" fill="#FFFFFF" opacity=".35"/></pattern>
+    <linearGradient id="tCromo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFA"/><stop offset=".5" stop-color="#9E9E9E"/><stop offset="1" stop-color="#E4E4E4"/></linearGradient>
+    <linearGradient id="tCromoV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E8E8E"/><stop offset=".45" stop-color="#F6F6F6"/><stop offset="1" stop-color="#7A7A7A"/></linearGradient>
+    <linearGradient id="tLevaG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A0F12"/><stop offset=".45" stop-color="#9A2A2A"/><stop offset="1" stop-color="#3E0C0E"/></linearGradient>
+    <radialGradient id="tLuce" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="22" fill="url(#tBach)" stroke="#170F0A" stroke-width="2"/>
+  <rect x="5" y="4" width="${W - 10}" height="10" rx="5" fill="#FFFFFF" opacity=".08"/>
+  <rect x="11" y="11" width="${W - 22}" height="${H - 22}" rx="7" fill="url(#tSpazz)" stroke="#8F918C" stroke-width="1.2"/>
+  <rect x="15" y="15" width="${W - 30}" height="${H - 30}" rx="5" fill="none" stroke="#9A9C97" stroke-width=".5"/>
+  ${vite(22, 22)}${vite(W - 22, 22)}${vite(22, H - 22)}${vite(W - 22, H - 22)}
+  ${spia("tLuci", 36, 38, "#FFC23A", "LUCI")}${spia("tMoto", W - 36, 38, "#FF3B2B", "MARCIA")}
+  <text x="100" y="32" font-size="7" letter-spacing="1.6" font-weight="700" fill="#555" text-anchor="middle" font-family="sans-serif">REGOLATORE</text>
+  ${scala}
+  <g id="tVelBox"><rect x="76" y="${yVel - 13}" width="48" height="19" rx="3" fill="#121212" stroke="#777" stroke-width=".8"/>
+    <text id="tVel" x="100" y="${yVel + 1.5}" font-size="13" font-weight="700" fill="#FFB43A" text-anchor="middle" font-family="monospace">0</text>
+    <text x="100" y="${yVel + 15}" font-size="6.5" letter-spacing=".8" fill="#444" text-anchor="middle" font-family="sans-serif">VELOCITÀ</text></g>
+  ${full ? `<g id="tNome" style="cursor:pointer"><rect x="30" y="${yVel + 22}" width="140" height="30" rx="3" fill="#C9A24A" stroke="#7E6526" stroke-width="1"/>
+      <rect x="33" y="${yVel + 25}" width="134" height="24" rx="2" fill="none" stroke="#E6CC86" stroke-width=".6"/>
+      <text id="tNomeT" x="100" y="${yVel + 42}" font-size="14" font-weight="700" letter-spacing=".6" fill="#3A2A0E" text-anchor="middle" font-family="Georgia,serif">—</text></g>
+    <text x="100" y="${yVel + 61}" font-size="6" fill="#666" text-anchor="middle" font-family="sans-serif">tre tocchi sulla targa per cambiare loco</text>
+    ${levetta(1, 46, yVel + 90)}${levetta(2, 82, yVel + 90)}${levetta(3, 118, yVel + 90)}${levetta(4, 154, yVel + 90)}` : ""}
+  <g id="tDir" style="cursor:pointer">
+    <rect x="16" y="${yDir - 14}" width="168" height="28" fill="transparent"/>
+    <text x="40" y="${yDir + 3}" font-size="7" letter-spacing=".6" font-weight="700" fill="#2B2B2B" text-anchor="middle" font-family="sans-serif">◀ INDIETRO</text>
+    <text x="160" y="${yDir + 3}" font-size="7" letter-spacing=".6" font-weight="700" fill="#2B2B2B" text-anchor="middle" font-family="sans-serif">AVANTI ▶</text>
+    <rect x="72" y="${yDir - 5}" width="56" height="10" rx="5" fill="#1A1A1A" stroke="#888" stroke-width=".8"/>
+    <g id="tCursore"><rect x="-11" y="${yDir - 9}" width="22" height="18" rx="4" fill="#2A1B12" stroke="#120B07" stroke-width=".8"/><rect x="-8" y="${yDir - 7}" width="16" height="4" rx="2" fill="#FFFFFF" opacity=".15"/></g></g>
+  <g id="tLeva" style="pointer-events:none">
+    <path d="M${K.cx - 6} ${K.cy} L${K.cx - 3.2} ${K.cy + K.r - 4} Q${K.cx} ${K.cy + K.r + 2} ${K.cx + 3.2} ${K.cy + K.r - 4} L${K.cx + 6} ${K.cy}Z" fill="url(#tLevaG)" stroke="#2A0708" stroke-width=".6"/>
+    <path d="M${K.cx - 1.2} ${K.cy + 16} L${K.cx - .6} ${K.cy + K.r - 10}" stroke="#E07070" stroke-width=".9" opacity=".6"/>
+    <circle cx="${K.cx}" cy="${K.cy + K.r - 8}" r="6.5" fill="url(#tLevaG)" stroke="#2A0708" stroke-width=".6"/></g>
+  <g id="tPerno"><circle cx="${K.cx}" cy="${K.cy}" r="17" fill="url(#tCromo)" stroke="#666" stroke-width="1"/>
+    <circle cx="${K.cx}" cy="${K.cy}" r="11" fill="url(#tLevaG)" stroke="#2A0708" stroke-width=".6"/>
+    <circle cx="${K.cx - 3}" cy="${K.cy - 3}" r="3" fill="#fff" opacity=".25"/>
+    <text x="${K.cx}" y="${K.cy - 22}" font-size="6" letter-spacing=".8" font-weight="700" fill="#555" text-anchor="middle" font-family="sans-serif">FERMA</text></g>`;
+  return { svg, K, yDir };
+}
+function faceUpdate(root, s){
+  const K = root._K, a = K.a0 + (K.a1 - K.a0) * Math.max(0, Math.min(1, s.pct));
+  root.querySelector("#tLeva").setAttribute("transform", `rotate(${-a} ${K.cx} ${K.cy})`);
+  root.querySelector("#tCursore").setAttribute("transform", `translate(${s.fwd ? 116 : 84} 0)`);
+  root.querySelector("#tVel").textContent = s.v;
+  const lamp = (id, on) => { const l = root.querySelector("#" + id); l.setAttribute("fill", on ? l.dataset.on : "#3A2A1E"); l.setAttribute("filter", on ? "drop-shadow(0 0 3px " + l.dataset.on + ")" : ""); };
+  lamp("tLuciL", s.luci); lamp("tMotoL", s.moto);
+  if(s.fns) for(let n = 1; n <= 4; n++){
+    const g = root.querySelector("#tFn" + n); if(!g) continue;
+    const d = root.querySelector(`.fn[data-fn="${n}"]`).dataset;
+    g.setAttribute("transform", s.fns[n] ? "" : `rotate(180 ${d.x} ${d.y})`);   // levetta su = accesa, giù = spenta
+    root.querySelector("#tFnL" + n).setAttribute("fill", s.fns[n] ? "#5CE08A" : "#2E3A2E");
+  }
+  const nm = root.querySelector("#tNomeT"); if(nm){ const t = s.nome || "Scegli loco"; nm.textContent = t.length > 16 ? t.slice(0, 15) + "…" : t; }
+}
+function faceAttach(root, cb){
+  const K = root._K, vb = root.viewBox.baseVal;
+  let drag = false, moved = false, onPerno = false;
+  const pt = e => { const r = root.getBoundingClientRect(); return { x: (e.clientX - r.left) * vb.width / r.width - K.cx, y: (e.clientY - r.top) * vb.height / r.height - K.cy }; };
+  root.addEventListener("pointerdown", e => {
+    if(e.target.closest("#tLuci,#tMoto,#tNome,.fn,#tDir")) return;
+    const p = pt(e), d = Math.hypot(p.x, p.y);
+    if(d > K.r + 30 || p.y < -20) return;
+    drag = true; moved = false; onPerno = d < 18; root.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  root.addEventListener("pointermove", e => {
+    if(!drag) return;
+    const p = pt(e); if(Math.hypot(p.x, p.y) < 20 || p.y < 0) return;
+    let a = Math.atan2(p.x, p.y) * 180 / Math.PI;     // 0 = leva in giù, positivo verso destra
+    a = Math.max(K.a0, Math.min(K.a1, a)); moved = true;
+    cb.speed((a - K.a0) / (K.a1 - K.a0));
+  });
+  root.addEventListener("pointerup", () => { if(drag && onPerno && !moved) cb.stop(); drag = false; });
+  root.addEventListener("pointercancel", () => drag = false);
+  root.querySelector("#tLuci").addEventListener("click", () => cb.luci());
+  root.querySelector("#tDir").addEventListener("click", e => { const r = root.getBoundingClientRect(); cb.dir((e.clientX - r.left) * vb.width / r.width > 100); });
+  root.querySelectorAll(".fn").forEach(g => g.addEventListener("click", () => cb.fn && cb.fn(+g.dataset.fn)));
+  const nome = root.querySelector("#tNome");
+  if(nome && cb.nome) nome.addEventListener("click", cb.nome);
+}
+/*TRASF-FINE*/
+function rtBuild(){
+  const el = $("#rtFace"); if(el._built) return; el._built = true;
+  const f = faceSVG({h: 290, full: false});
+  el.setAttribute("viewBox", "0 0 200 290"); el.innerHTML = f.svg; el._K = f.K;
+  faceAttach(el, {
+    speed: p => regSet(p * regCap(REG.id)),
+    stop: () => regStop(),
+    luci: () => $("#regLuci").click(),
+    dir: fwd => { const L = REG.id; if(!L || (P.lc[L].dir !== "false") === fwd) return; REG.v = 0; P.lc[L].dir = String(fwd); send(cmd.lcSpeed(L, 0, String(fwd))); regRender(); }
+  });
+}
+function rtRender(){
+  if(!$("#reg").classList.contains("rt3") || !REG.id) return;
+  const lc = P.lc[REG.id] || {}, c = regCap(REG.id);
+  faceUpdate($("#rtFace"), {pct: c ? REG.v / c : 0, fwd: lc.dir !== "false", v: REG.v, luci: lc.fn === "true" || lc.f0 === "true", moto: REG.v > 0});
+}
+
+(() => {
+  const leva = $("#leva"); let drag = false;
+  const fromY = e => { const r = leva.getBoundingClientRect(); const p = 1 - (e.clientY - r.top - 10) / (r.height - 20); regSet(p * regCap(REG.id)); };
+  leva.addEventListener("pointerdown", e => { drag = true; leva.setPointerCapture(e.pointerId); fromY(e); });
+  leva.addEventListener("pointermove", e => { if(drag) fromY(e); });
+  ["pointerup","pointercancel"].forEach(ev => leva.addEventListener(ev, () => drag = false));
+  leva.addEventListener("keydown", e => { if(e.key === "ArrowUp"){ regSet(REG.v + 1); e.preventDefault(); } if(e.key === "ArrowDown"){ regSet(REG.v - 1); e.preventDefault(); } });
+  const step = () => Math.max(1, Math.round(regCap(REG.id) / 20));
+  $("#regPiu").onclick = () => regSet(REG.v + step());
+  $("#regMeno").onclick = () => regSet(REG.v - step());
+  $("#regStop").onclick = regStop;
+  $("#regChiudi").onclick = regClose;
+  if(store.get("regLato","dx") === "sx") $("#reg").classList.add("sx");
+  $("#regLato").onclick = () => { const r = $("#reg"); r.classList.toggle("sx"); store.set("regLato", r.classList.contains("sx") ? "sx" : "dx"); };
+  $("#regDir").onclick = () => {
+    const L = REG.id; if(!L) return;
+    const nd = P.lc[L].dir === "false" ? "true" : "false";
+    REG.v = 0; P.lc[L].dir = nd; send(cmd.lcSpeed(L, 0, nd)); regRender();   // cambio di senso sempre da fermo
+  };
+  $("#regLuci").onclick = () => { const L = REG.id; if(!L) return; const on = !(P.lc[L].fn === "true" || P.lc[L].f0 === "true"); P.lc[L].fn = P.lc[L].f0 = String(on); send(cmd.fn(L, 0, on)); regRender(); };
+  $("#regFn").addEventListener("click", e => { const b = e.target.closest("[data-fnr]"); if(!b || !REG.id) return; const n = +b.dataset.fnr, L = REG.id, on = P.lc[L]["f" + n] !== "true"; P.lc[L]["f" + n] = String(on); send(cmd.fn(L, n, on)); regRender(); });
+  $("#btnManovra").onclick = () => { if(cs() && S.link === "live") chooseReg(); };
+  $("#regCambia").onclick = () => { if(cs() && S.link === "live") chooseReg(); };
+})();
+
+/* campanello quando arriva una richiesta di consenso */
+let bellPrev = new Set(), consPrev = {}, actx = null;
+function checkConsBell(){
+  if(!consActive() || !cs()) { bellPrev = new Set(); consPrev = {}; return; }
+  const now = new Set(myTratte().filter(o => consState(o).ricIn));
+  for(const o of now) if(!bellPrev.has(o)){ ring(); say(`${o} chiede il consenso`, false, true); }
+  bellPrev = now;
+  for(const o of myTratte()){
+    const c = consState(o), was = consPrev[o];
+    if(was){
+      if(c.okOut && !was.okOut){ ring(); say(`${o} ha concesso il consenso`); }
+      else if(was.ricOut && !c.ricOut && !c.okOut) say(`${o} non ha concesso il consenso`, true);
+      else if(was.okOut && !c.okOut) say(`Consenso verso ${o} liberato`);
+    }
+    consPrev[o] = c;
+  }
+}
+function ring(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    for(let i = 0; i < 3; i++){
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * .35;
+      o.type = "triangle"; o.frequency.value = 1320; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+      o.start(t); o.stop(t + .32);
+    }
+  }catch(e){}
+}
+
+/* pulsanti a pressione prolungata */
+function holdButton(btn, action){
+  let t0 = 0, r = 0;
+  const ms = () => +btn.dataset.hold || 0;
+  const stop = () => { t0 = 0; cancelAnimationFrame(r); btn.style.setProperty("--p", 0); };
+  const step = () => { if(!t0) return; const p = Math.min(1, (performance.now()-t0)/ms()); btn.style.setProperty("--p", p);
+    if(p >= 1){ stop(); action(); } else r = requestAnimationFrame(step); };
+  const go = e => { if(btn.disabled) return; e.preventDefault(); if(!ms()){ action(); return; } t0 = performance.now(); r = requestAnimationFrame(step); };
+  btn.addEventListener("pointerdown", go);
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && !t0 && !e.repeat) go(e); });
+  btn.addEventListener("keyup", stop);
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+}
+holdButton($("#altStazione"), () => {
+  const mine = stationBlocks(), stopped = new Set();
+  for(const id of mine){ const l = P.bk[id].locid; if(l) stopped.add(l); }
+  for(const lc of Object.values(P.lc)) if(lc.destblockid && mine.includes(lc.destblockid)) stopped.add(lc.id);
+  stopped.forEach(l => { send(cmd.lcStop(l)); send(cmd.lcV0(l)); });
+  mine.forEach(id => send(cmd.bk(id, "closed")));
+  say(`Alt stazione: ${stopped.size} treni fermati, ${mine.length} binari chiusi`, true, true);
+});
+holdButton($("#riapri"), () => { stationBlocks().forEach(id => send(cmd.bk(id, "open"))); say("Stazione riaperta"); });
+holdButton($("#altGenerale"), () => { send(cmd.sys("ebreak")); say("Alt generale inviato a Rocrail", true, true); });
+new MutationObserver(() => $("#macros").querySelectorAll("[data-macro]").forEach(b => { if(!b._h){ b._h = 1; holdButton(b, () => {
+  const st = P.st[b.dataset.macro]; if(send(cmd.st(st.id))) say(`${b.textContent.replace(" ⚠","")}: comando inviato`);
+}); } })).observe($("#macros"), {childList:true});
+$("#lTens").parentElement.addEventListener("click", () => {
+  if(!cs() || S.link !== "live" || S.power !== false) return;
+  ctlDialog("Tensione", "<p>Il plastico è senza tensione.</p>", [{label:"Ridai tensione", cls:"primary", run(){ send(cmd.sys("go")); }}]);
+});
+
+/* impostazioni */
+function segSet(seg, v){ seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); seg.dataset.v = v; }
+$("#segRole").addEventListener("click", e => { const b = e.target.closest("button"); if(b) segSet($("#segRole"), b.dataset.v); });
+$("#segReg").addEventListener("click", e => { const b = e.target.closest("button"); if(b) segSet($("#segReg"), b.dataset.v); });
+function openSettings(){
+  const needPin = !cs() && CONFIG.pin;
+  $("#pinBox").style.display = needPin ? "" : "none"; $("#setBox").style.display = needPin ? "none" : ""; $("#pinIn").value = "";
+  const cur = S.post ? "posto:" + S.post : "z:" + S.z;
+  if(P) setHTML($("#selStation"), Object.keys(CONFIG.posti || {}).map(p => `<option value="posto:${esc(p)}" ${cur === "posto:" + p ? "selected" : ""}>Posto di ${esc(p)}</option>`).join("") +
+    P.zlevel.filter(l => hasTrack(String(l.z ?? "0"))).map(l => `<option value="z:${esc(l.z ?? "0")}" ${cur === "z:" + String(l.z ?? "0") ? "selected" : ""}>${esc(zTitle(String(l.z ?? "0")))}</option>`).join(""));
+  const miss = P ? consMissing() : [];
+  setHTML($("#consBox"), !miss.length
+    ? `<div class="seg" id="segCons"><button class="btn" type="button" data-cons-set="1" aria-pressed="${consActive()}">Inseriti</button><button class="btn" type="button" data-cons-set="0" aria-pressed="${!consActive()}">Disinseriti</button></div><p class="note">Vale per tutti i tablet del plastico.</p>`
+    : `<p class="note">Per usare i consensi servono in Rocrail le uscite virtuali: ne mancano ${miss.length} (per esempio ${esc(miss[0])}). Vedi LEGGIMI.</p>`);
+  segSet($("#segRole"), S.role); segSet($("#segReg"), store.get("regTipo","leva"));
+  $("#inCtrl").value = store.get("ctrl",""); $("#inSlave").value = store.get("slave","");
+  $("#demoBox").style.display = S.demo ? "" : "none";
+  $("#dlgSettings").showModal();
+}
+$("#btnSave").onclick = () => {
+  if($("#pinBox").style.display !== "none"){
+    if($("#pinIn").value === CONFIG.pin){ $("#pinBox").style.display = "none"; $("#setBox").style.display = ""; } else say("PIN errato", true);
+    return;
+  }
+  select($("#selStation").value);
+  S.role = $("#segRole").dataset.v; store.set("role", S.role);
+  store.set("regTipo", $("#segReg").dataset.v || "leva");
+  if(REG.id){ $("#reg").classList.toggle("rt3", store.get("regTipo") === "manopola"); rtBuild(); regRender(); }
+  store.set("ctrl", $("#inCtrl").value.trim()); store.set("slave", $("#inSlave").value.trim());
+  S.nx = null; $("#dlgSettings").close(); render(); say(idleMsg());
+};
+$("#btnClose").onclick = () => $("#dlgSettings").close();
+$("#consBox").addEventListener("click", e => { const b = e.target.closest("[data-cons-set]"); if(!b || !cs()) return;
+  const on = b.dataset.consSet === "1"; if(send(cmd.coSet(CO_ATTIVO, on))){ say(on ? "Consensi di linea inseriti" : "Consensi di linea disinseriti"); $("#dlgSettings").close(); } });
+$("#btnKill").onclick = () => { if(T && T.kill){ T.kill(); $("#dlgSettings").close(); } };
+$("#btnRevive").onclick = () => { if(T && T.revive){ T.revive(); $("#dlgSettings").close(); say("Server demo riacceso: il banco si ricollega e rilegge il piano"); } };
+$("#setBtn").onclick = openSettings;
+(() => { let t = 0; const b = $("#stationBtn");
+  b.addEventListener("pointerdown", () => { t = setTimeout(() => { t = 0; openSettings(); }, 1500); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => b.addEventListener(ev, () => { if(t){ clearTimeout(t); t = 0; if(ev === "pointerup" && cs() && P) openPicker(); } }));
+})();
+$("#fsBtn").onclick = () => {
+  const d = document;
+  if(!d.fullscreenElement && d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => say("Il browser non consente lo schermo intero", true));
+  else if(d.exitFullscreen) d.exitFullscreen();
+};
+
+function startDemo(){ S.demo = true; T = new DemoTransport(); T.start(); render(); }
+setInterval(() => { drawClock(); if(S.link !== "live" && P && S.z !== null) renderHead(); }, 1000);
+
+S.role = params.get("ruolo") === "pubblico" ? "pubblico" : params.get("ruolo") === "capostazione" ? "capostazione" : store.get("role","capostazione");
+if(!["capostazione","pubblico"].includes(S.role)) S.role = "capostazione";
+store.set("role", S.role);
+drawClock();
+if(CONFIG.forceDemo || params.get("demo") === "1") startDemo();
+else if(location.protocol === "file:") say("Aperto come file: il banco va aperto dal server web di Rocrail. Aggiungete ?demo=1 per la demo.", true, true);
+else { T = new LiveTransport(); T.start(); }
+</script>
+</body>
+</html>

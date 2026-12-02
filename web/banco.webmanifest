@@ -1,0 +1,12 @@
+{
+  "name": "Banco di stazione",
+  "short_name": "Banco",
+  "start_url": "banco.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2E3833",
+  "theme_color": "#2E3833",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232E3833'/%3E%3Cpath d='M8 36h48' stroke='%23FFE39A' stroke-width='6'/%3E%3Cpath d='M30 36l14-14' stroke='%238D9890' stroke-width='5'/%3E%3Ccircle cx='48' cy='18' r='6' fill='%2346D07F'/%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

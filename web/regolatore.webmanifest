@@ -1,0 +1,12 @@
+{
+  "name": "Regolatore",
+  "short_name": "Regolatore",
+  "start_url": "regolatore.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#181B19",
+  "theme_color": "#181B19",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233A271A'/%3E%3Crect x='8' y='8' width='48' height='48' rx='6' fill='%23E6E7E3'/%3E%3Cpath d='M32 20 L28 50 L36 50Z' fill='%239A2A2A'/%3E%3Ccircle cx='32' cy='20' r='7' fill='%23BDBDBD'/%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
