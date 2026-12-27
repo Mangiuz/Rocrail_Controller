@@ -24,6 +24,7 @@ Pagine web che si collegano direttamente a Rocrail, come Rocweb: leggono il pian
 | `regolatore2.html` + `regolatore2.webmanifest` | Regolatore per smartphone, seconda versione (manopola a zero centrale) | `http://<pc-rocrail>/regolatore2.html` |
 | `bimbi.html` | Postazione bambini con pulsanti facilitati | `http://<pc-rocrail>/bimbi.html` |
 | `allievo.html` | Quadro di linea per il televisore con il numero ALLIEVO MACCHINISTA in grande | `http://<pc-rocrail>/allievo.html` |
+| `allievo-futuro.html` | Proposta: la stessa pagina con grafica futuristica, per stupire i visitatori | `http://<pc-rocrail>/allievo-futuro.html` |
 
 Nella stessa cartella mettete anche il vostro `logo.png`, che compare sul televisore.
 
@@ -286,3 +287,16 @@ Senza internet si può tornare al numero cambiato a mano: in cima al file mettet
 In questo modo il numero resta memorizzato sul televisore anche se si spegne; `allievo.html?n=1` riparte da 1.
 
 Regolazioni in cima al file, oltre a quelle di `linea.html` (`tema`, `titolo`, `logo`, `ruota`…), nella sezione `allievo`: `sorgente`, `ogniSec`, `suono`, `titolo`, `sopra` ("Ora alla guida"), `sotto` (una riga piccola sotto il titolo) e `primo`. Il titolo in alto è "Un'altra ferrovia a San Lazzaro 2027".
+
+### Proposta: tema "Futuro" (allievo-futuro.html)
+
+Stesse funzioni di `allievo.html` (numero dall'eliminacode, quadro di linea dal vivo), con una grafica pensata per far colpo sui visitatori. Copiate `allievo-futuro.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo-futuro.html` (demo: `demo/allievo-futuro-demo.html`, con doppio clic).
+
+- Fondo blu notte con griglia luminosa in prospettiva che scorre e pulviscolo che sale; pannelli di vetro con bordi ciano e magenta e angolini da HUD.
+- **Numero dell'allievo** al centro di un anello olografico che ruota. Quando avanza, le cifre girano a rullo, partono due onde luminose e lo schermo fa un lampo, oltre al biip.
+- Scritta ALLIEVO MACCHINISTA con colori cangianti e una scia di luce che la attraversa ogni pochi secondi.
+- Contatori dal vivo presi da Rocrail: treni in linea, itinerari attivi, stazioni, locomotive.
+- **Linea in tempo reale**: binari blu, itinerari in ciano con la luce che scorre nel senso della linea, binari occupati in magenta che pulsano, nomi dei treni su targhette luminose, e una scansione radar che passa sul quadro.
+- Niente vicino al bordo basso, che su alcuni monitor resta nascosto.
+
+I caratteri (Orbitron e Rajdhani) arrivano da Google Fonts, quindi servono internet sul televisore, come per l'eliminacode. Senza internet la pagina funziona lo stesso, con un carattere di sistema.
