@@ -2,13 +2,13 @@ import { useEffect } from "react";
 import { motore } from "@/motore/motore.js";
 import { useLinea } from "@/plancia/useLinea";
 import { useEliminacode } from "@/plancia/useEliminacode";
-import { Quadrante } from "@/plancia/Quadrante";
+import { Tabellone } from "@/plancia/Tabellone";
 import { QuadroLinea } from "@/plancia/QuadroLinea";
 import { Testata } from "@/plancia/Testata";
 
 /* ======================================================================
    PLANCIA ALLIEVO MACCHINISTA
-   In alto: tachimetro con il numero dell'allievo, titolo, contatori dal vivo.
+   In alto: titolo e numero dell'allievo su un tabellone a palette.
    Sotto: tutta la linea in tempo reale. Il bordo basso resta libero perché
    alcuni monitor lo tagliano.
    ====================================================================== */
@@ -32,9 +32,7 @@ export default function App() {
     <div className="flex h-full flex-col gap-5 px-7 pb-[3.4rem] pt-5">
       <Testata stato={stato} turno={turno} titolo={stato.titolo} logo={cfg.logo} />
 
-      <section className="grid h-[25rem] flex-none grid-cols-[auto_1fr_21rem] gap-5">
-        <div className="pannello h-full p-4"><Quadrante turno={turno} /></div>
-
+      <section className="grid h-[25rem] flex-none grid-cols-[1fr_auto] gap-5">
         <div className="pannello relative flex flex-col justify-center overflow-hidden px-12">
           {/* passata di luce ambra a ogni nuovo allievo */}
           {turno.scatti > 0 && <div key={turno.scatti} className="anim-passata pointer-events-none absolute inset-0"
@@ -53,12 +51,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="grid h-full grid-rows-4 gap-3">
-          <Contatore etichetta="Treni in linea" valore={stato.treni} acceso />
-          <Contatore etichetta="Itinerari attivi" valore={stato.itinerari} />
-          <Contatore etichetta="Stazioni" valore={stato.stazioni} />
-          <Contatore etichetta="Locomotive" valore={stato.locomotive} />
-        </div>
+        <div className="pannello h-full"><Tabellone turno={turno} /></div>
       </section>
 
       {!!stato.inLinea?.length && (
@@ -73,15 +66,6 @@ export default function App() {
       )}
 
       <QuadroLinea stato={stato} giro={giro} />
-    </div>
-  );
-}
-
-function Contatore({ etichetta, valore, acceso }: { etichetta: string; valore?: number; acceso?: boolean }) {
-  return (
-    <div className={"flex items-center justify-between border-l-[0.3rem] bg-[#0A1424] px-5 " + (acceso ? "border-[var(--rosso)]" : "border-[var(--riga)]")}>
-      <span className="etichetta !text-[1.05rem]">{etichetta}</span>
-      <span className={"mono text-[2.8rem] font-bold leading-none " + (acceso ? "text-[var(--bianco)]" : "text-[var(--bianco)]/90")}>{valore ?? "–"}</span>
     </div>
   );
 }

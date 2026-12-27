@@ -308,8 +308,8 @@ I caratteri (Orbitron e Rajdhani) arrivano da Google Fonts, quindi servono inter
 La terza versione della schermata allievo, progettata con la skill web-artifacts-builder (React, Tailwind, shadcn/ui) e compilata in un solo file. Copiate `allievo-plancia.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo-plancia.html` (demo: `demo/allievo-plancia-demo.html`, con doppio clic).
 
 - Stile display di cabina: fondo blu-grafite con reticolo tecnico, ambra di segnalazione, pannelli squadrati con l'angolo smussato, caratteri Barlow Condensed e JetBrains Mono.
-- **Tachimetro 0–99** con il numero dell'allievo: a ogni nuovo allievo la lancetta va al numero con un piccolo rimbalzo, le cifre scorrono come un contachilometri, l'anello lampeggia, una passata di luce attraversa il titolo e suona il biip.
-- Titolo "ALLIEVO / MACCHINISTA" su due righe, contatori dal vivo (treni in linea, itinerari attivi, stazioni, locomotive) e la fila **In marcia** con i treni e la stazione dove si trovano.
+- **Numero su un tabellone a palette**, come quelli delle stazioni: a ogni nuovo allievo le palette girano e scoprono il numero nuovo, il bordo lampeggia, una passata di luce attraversa il titolo e suona il biip.
+- Titolo "ALLIEVO / MACCHINISTA" su due righe e la fila **In marcia** con i treni e la stazione dove si trovano.
 - Linea in tempo reale con legenda: itinerari in ambra con la luce che scorre, binari occupati in rosso che pulsano.
 - Numero dall'eliminacode di fremo-er.it, come `allievo.html` (spia "Eliminacode" in alto).
 - Le regolazioni sono nel blocco `CONFIG_PAGINA` in cima al file e si cambiano con un editor di testo, senza ricompilare. Per ricompilare: `sorgenti/allievo-plancia/README.md`.

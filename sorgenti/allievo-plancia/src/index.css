@@ -62,3 +62,22 @@
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 #root{height:100%}
+
+/* ---------- tabellone a palette ---------- */
+.paletta { position: relative; width: 12.5rem; height: 17.5rem; perspective: 60rem;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 17rem; color: #F4F1E6; }
+.paletta .meta { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #141B26;
+  box-shadow: inset 0 0 0 .1rem #222C3B; backface-visibility: hidden; }
+.paletta .meta span { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.paletta .alta { top: 0; border-radius: .5rem .5rem 0 0; background: linear-gradient(180deg, #1B2433, #121924); transform-origin: 50% 100%; }
+.paletta .alta span { top: 0; }
+.paletta .bassa { bottom: 0; border-radius: 0 0 .5rem .5rem; background: linear-gradient(180deg, #0E141D, #151D29); transform-origin: 50% 0; }
+.paletta .bassa span { top: -100%; }
+.paletta .cerniera { position: absolute; left: 0; right: 0; top: 50%; height: .3rem; margin-top: -.15rem; background: #05080D; z-index: 5;
+  box-shadow: 0 .05rem 0 rgba(255,255,255,.06); }
+.paletta .cerniera::before, .paletta .cerniera::after { content: ""; position: absolute; top: -.35rem; width: .5rem; height: 1rem; background: #2A3446; }
+.paletta .cerniera::before { left: -.25rem; } .paletta .cerniera::after { right: -.25rem; }
+.paletta .cade { z-index: 3; animation: cade .31s ease-in forwards; }
+.paletta .scende { z-index: 4; transform: rotateX(90deg); animation: scende .31s .31s ease-out forwards; }
+@keyframes cade { to { transform: rotateX(-90deg); filter: brightness(.5); } }
+@keyframes scende { from { transform: rotateX(90deg); filter: brightness(1.4); } to { transform: rotateX(0deg); filter: none; } }
