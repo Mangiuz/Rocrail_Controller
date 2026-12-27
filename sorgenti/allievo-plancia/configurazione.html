@@ -1,0 +1,30 @@
+<!--
+  PLANCIA ALLIEVO MACCHINISTA (televisore, sola lettura)
+  Copiate questo file in C:\Rocrail\web e aprite http://<pc-rocrail>/allievo-plancia.html
+  Demo senza plastico: allievo-plancia.html?demo=1
+
+  Le regolazioni sono qui sotto, in CONFIG_PAGINA: si cambiano con un editor di testo
+  senza ricompilare. Il resto del file è il programma già compilato (sorgenti in
+  sorgenti/allievo-plancia del repository).
+-->
+<script>
+  window.CONFIG_PAGINA = {
+    titolo: "Un'altra ferrovia a San Lazzaro 2027",
+    logo: "logo.png",                 // immagine nella stessa cartella ("" = nessun logo)
+    allievo: {
+      titolo: "ALLIEVO MACCHINISTA",
+      sopra: "In cabina adesso",
+      sotto: "",                       // riga piccola sotto il titolo, per esempio dove ci si iscrive
+      // da dove prendere il numero: l'eliminacode dell'associazione. "" = numero cambiato con la tastiera del televisore
+      sorgente: "https://www.fremo-er.it/eliminacode_2/api.php?azione=leggi",
+      ogniSec: 2,
+      suono: true,                     // biip quando il numero avanza
+      primo: 1                         // solo senza sorgente: numero da cui si parte
+    },
+    stazioni: [],                      // [] = tutte. Es. ["Casalecchio","Crespellano","Bazzano"]
+    ruota: {},                         // moduli girati in Rocview, es. { "Vignola": 180 }
+    // devono essere uguali a quelli di banco.html
+    nomi: { "CAS":"Casalecchio", "BAZ":"Bazzano", "SAV":"Savignano", "MUF":"Muffa", "CRE":"Crespellano" },
+    forceDemo: false                   // /*FORCE_DEMO*/
+  };
+</script>

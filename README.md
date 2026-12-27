@@ -10,6 +10,7 @@ Pagine web che si collegano direttamente a Rocrail, come Rocweb: leggono il pian
 | `plastico/` | `Consensi.xml` e `plan.xml` per i consensi di linea, da copiare in `C:\CasalecchioVignola` |
 | `demo/` | Le stesse pagine bloccate in modalità demo, con simulatore: si aprono con doppio clic, senza Rocrail |
 | `immagini/` | Le immagini originali di pannelli, leva e manopola dei regolatori (nelle pagine sono già incluse) |
+| `sorgenti/` | Sorgenti delle pagine compilate (per ora `allievo-plancia`) |
 
 ## Contenuto
 
@@ -25,6 +26,7 @@ Pagine web che si collegano direttamente a Rocrail, come Rocweb: leggono il pian
 | `bimbi.html` | Postazione bambini con pulsanti facilitati | `http://<pc-rocrail>/bimbi.html` |
 | `allievo.html` | Quadro di linea per il televisore con il numero ALLIEVO MACCHINISTA in grande | `http://<pc-rocrail>/allievo.html` |
 | `allievo-futuro.html` | Proposta: la stessa pagina con grafica futuristica, per stupire i visitatori | `http://<pc-rocrail>/allievo-futuro.html` |
+| `allievo-plancia.html` | Plancia ALLIEVO MACCHINISTA in stile display di cabina (React) | `http://<pc-rocrail>/allievo-plancia.html` |
 
 Nella stessa cartella mettete anche il vostro `logo.png`, che compare sul televisore.
 
@@ -300,3 +302,14 @@ Stesse funzioni di `allievo.html` (numero dall'eliminacode, quadro di linea dal 
 - Niente vicino al bordo basso, che su alcuni monitor resta nascosto.
 
 I caratteri (Orbitron e Rajdhani) arrivano da Google Fonts, quindi servono internet sul televisore, come per l'eliminacode. Senza internet la pagina funziona lo stesso, con un carattere di sistema.
+
+### Plancia di cabina (allievo-plancia.html)
+
+La terza versione della schermata allievo, progettata con la skill web-artifacts-builder (React, Tailwind, shadcn/ui) e compilata in un solo file. Copiate `allievo-plancia.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo-plancia.html` (demo: `demo/allievo-plancia-demo.html`, con doppio clic).
+
+- Stile display di cabina: fondo blu-grafite con reticolo tecnico, ambra di segnalazione, pannelli squadrati con l'angolo smussato, caratteri Barlow Condensed e JetBrains Mono.
+- **Tachimetro 0–99** con il numero dell'allievo: a ogni nuovo allievo la lancetta va al numero con un piccolo rimbalzo, le cifre scorrono come un contachilometri, l'anello lampeggia, una passata di luce attraversa il titolo e suona il biip.
+- Titolo "ALLIEVO / MACCHINISTA" su due righe, contatori dal vivo (treni in linea, itinerari attivi, stazioni, locomotive) e la fila **In marcia** con i treni e la stazione dove si trovano.
+- Linea in tempo reale con legenda: itinerari in ambra con la luce che scorre, binari occupati in rosso che pulsano.
+- Numero dall'eliminacode di fremo-er.it, come `allievo.html` (spia "Eliminacode" in alto).
+- Le regolazioni sono nel blocco `CONFIG_PAGINA` in cima al file e si cambiano con un editor di testo, senza ricompilare. Per ricompilare: `sorgenti/allievo-plancia/README.md`.
