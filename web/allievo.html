@@ -83,8 +83,8 @@ body.tema-acc{background:#05070A;font-family:"Segoe UI","Roboto","Helvetica Neue
 .tema-acc .legenda b{color:#7C8796}
 .tema-acc .legenda i.acc{height:.5rem;border-radius:.25rem}
 .tema-acc .legenda i.acc::after{display:none}
-/* ---------- fascia ALLIEVO MACCHINISTA ---------- */
-.allievo{flex:none;display:flex;align-items:stretch;gap:2rem;margin:0 .6rem .6rem;padding:1.4rem 2.2rem;
+/* ---------- fascia ALLIEVO MACCHINISTA, subito sotto l'intestazione (in basso alcuni monitor la tagliano) ---------- */
+.allievo{flex:none;display:flex;align-items:stretch;gap:2rem;margin:.6rem .6rem 0;padding:1.4rem 2.2rem;
   background:#EFE7D2;border:.18rem solid #1E1B16;box-shadow:inset 0 0 0 .3rem #EFE7D2,inset 0 0 0 .38rem #1E1B16;
   user-select:none;-webkit-user-select:none}
 .al-testo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6rem}
@@ -100,7 +100,7 @@ body.tema-acc{background:#05070A;font-family:"Segoe UI","Roboto","Helvetica Neue
 .al-batti{position:fixed;right:2rem;bottom:2rem;z-index:5;padding:.8rem 1.4rem;border-radius:.5rem;font-size:2.4rem;font-weight:700;
   background:#000;color:#FFE14D;border:.12rem solid #FFE14D;display:none}
 .al-batti.on{display:block}
-.tema-acc .allievo{background:linear-gradient(180deg,#0F141A,#0A0D11);border:0;border-top:.2rem solid #1E2630;box-shadow:none;margin:0;padding:1.6rem 2.6rem}
+.tema-acc .allievo{background:linear-gradient(180deg,#0F141A,#0A0D11);border:0;border-bottom:.2rem solid #1E2630;box-shadow:none;margin:0;padding:1.6rem 2.6rem}
 .tema-acc .al-sopra{font-family:inherit;font-style:normal;color:#7C8796}
 .tema-acc .al-titolo{font-family:inherit;font-style:normal;color:#FFFFFF}
 .tema-acc .al-testo{border-left:.5rem solid #FFE14D;padding-left:1.8rem}
@@ -122,13 +122,6 @@ body.tema-acc{background:#05070A;font-family:"Segoe UI","Roboto","Helvetica Neue
   <div class="ind"><span class="lamp" id="lTens"></span><span id="tTens">Tensione</span></div>
   <div class="ind" id="alInd" hidden><span class="lamp" id="lNum"></span><span id="tNum">Eliminacode</span></div>
 </header>
-<div class="main" id="main">
-  <section class="parete" aria-label="Quadro generale della linea">
-    <svg id="linea" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="cartiglio" id="cartiglio"></div>
-    <div class="stale" role="alert"><div><b id="staleTitle">Server non raggiungibile</b><span>Il quadro mostra l'ultimo stato noto.</span></div></div>
-  </section>
-</div>
 <section class="allievo" id="allievo" aria-live="polite" aria-label="Allievo macchinista alla guida">
   <div class="al-testo">
     <div class="al-sopra" id="alSopra">Ora alla guida</div>
@@ -137,6 +130,13 @@ body.tema-acc{background:#05070A;font-family:"Segoe UI","Roboto","Helvetica Neue
   </div>
   <div class="al-quadro"><span class="al-n">N°</span><span class="al-num" id="alNum">1</span></div>
 </section>
+<div class="main" id="main">
+  <section class="parete" aria-label="Quadro generale della linea">
+    <svg id="linea" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="cartiglio" id="cartiglio"></div>
+    <div class="stale" role="alert"><div><b id="staleTitle">Server non raggiungibile</b><span>Il quadro mostra l'ultimo stato noto.</span></div></div>
+  </section>
+</div>
 <div class="al-batti" id="alBatti"></div>
 
 <script>

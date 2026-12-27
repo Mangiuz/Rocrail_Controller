@@ -265,7 +265,7 @@ Un tablet con pulsanti grandi e colorati: FERMA, VAI PIANO, VAI PIÙ FORTE, MARC
 
 ## Allievo macchinista (allievo.html)
 
-Lo stesso quadro di linea di `linea.html`, per il televisore, con in basso una fascia grande "ALLIEVO MACCHINISTA N° 39". Copiate `allievo.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo.html` (demo: `allievo.html?demo=1`).
+Lo stesso quadro di linea di `linea.html`, per il televisore, con, subito sotto l'intestazione, una fascia grande "ALLIEVO MACCHINISTA N° 39". Copiate `allievo.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo.html` (demo: `allievo.html?demo=1`).
 
 **Il numero arriva dall'eliminacode dell'associazione** (`https://www.fremo-er.it/eliminacode_2/`), lo stesso del display `display.php`:
 
