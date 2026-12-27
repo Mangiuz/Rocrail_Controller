@@ -120,6 +120,7 @@ body.tema-acc{background:#05070A;font-family:"Segoe UI","Roboto","Helvetica Neue
   <div class="spacer"></div>
   <div class="ind"><span class="lamp" id="lRete"></span><span id="tRete">Rete</span></div>
   <div class="ind"><span class="lamp" id="lTens"></span><span id="tTens">Tensione</span></div>
+  <div class="ind" id="alInd" hidden><span class="lamp" id="lNum"></span><span id="tNum">Eliminacode</span></div>
 </header>
 <div class="main" id="main">
   <section class="parete" aria-label="Quadro generale della linea">
@@ -145,7 +146,9 @@ body.tema-acc{background:#05070A;font-family:"Segoe UI","Roboto","Helvetica Neue
    con il numero dell'allievo alla guida in grande.
    Copiate questo file in C:\Rocrail\web e aprite http://<pc-rocrail>/allievo.html
 
-   Il numero si cambia dal televisore stesso (tastiera, telecomando o mouse):
+   Il numero arriva dall'eliminacode dell'associazione (CONFIG.allievo.sorgente):
+   la pagina lo rilegge ogni pochi secondi, come il display dell'eliminacode.
+   Se la sorgente è vuota, il numero si cambia dal televisore stesso (tastiera, telecomando o mouse):
      avanti   → freccia destra/su, Pagina giù, spazio, +, Invio (anche il tasto OK
                 del telecomando e il tasto "avanti" dei puntatori per presentazioni)
      indietro → freccia sinistra/giù, Pagina su, −, Backspace
@@ -160,7 +163,11 @@ const CONFIG = {
     titolo: "ALLIEVO MACCHINISTA",
     sopra: "Ora alla guida",
     sotto: "",               // riga piccola sotto il titolo, per esempio "Chiedi il tuo turno al banco dell'associazione"
-    primo: 1                 // numero da cui si parte la prima volta
+    primo: 1,                // numero da cui si parte la prima volta (solo senza sorgente)
+    // da dove prendere il numero: l'eliminacode dell'associazione. "" = numero cambiato a mano dal televisore
+    sorgente: "https://www.fremo-er.it/eliminacode_2/api.php?azione=leggi",
+    ogniSec: 2,              // ogni quanti secondi rileggerlo
+    suono: true              // biip quando il numero avanza (Chrome lo permette dopo il primo clic, o con --autoplay-policy=no-user-gesture-required)
   },
   titolo: "Un'altra ferrovia a San Lazzaro 2027",   // "" = "Linea <prima stazione> – <ultima stazione>"
   tema: "acc",             // "acc" = ACC moderno su fondo nero, "tavola" = tavola d'impianto a china
@@ -1103,9 +1110,51 @@ function alShow(anim){
   if(anim){ el.classList.remove("scatto"); void el.offsetWidth; el.classList.add("scatto"); }
 }
 function alSet(v){
+  if(AL.remoto) return;          // con l'eliminacode il numero lo decide il sito, non il televisore
   v = Math.max(0, Math.min(9999, Math.round(v)));
   if(v === AL.n) return;
   AL.n = v; alStore.set(v); alShow(true);
+}
+/* ---- lettura dall'eliminacode: {"numero":39,"numero_formattato":"39","cifre":2,...} ---- */
+let alAudio = null;
+function alBiip(){
+  if(!(CONFIG.allievo || {}).suono) return;
+  try{
+    alAudio = alAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if(alAudio.state === "suspended") alAudio.resume();
+    const t = alAudio.currentTime, o = alAudio.createOscillator(), g = alAudio.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1040, t + .12);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.38, t + .025);
+    g.gain.setValueAtTime(.38, t + .22); g.gain.exponentialRampToValueAtTime(.0001, t + .34);
+    o.connect(g); g.connect(alAudio.destination); o.start(t); o.stop(t + .36);
+  }catch(e){}
+}
+addEventListener("pointerdown", () => { try{ alAudio = alAudio || new (window.AudioContext || window.webkitAudioContext)(); alAudio.resume(); }catch(e){} }, {once:true});
+function alStato(ok){
+  $("#lNum").className = "lamp" + (ok ? " g" : " r blink");
+  $("#tNum").textContent = ok ? "Eliminacode" : "Eliminacode non raggiungibile";
+}
+async function alLeggi(){
+  const url = (CONFIG.allievo || {}).sorgente;
+  try{
+    const r = await fetch(url + (url.includes("?") ? "&" : "?") + "_=" + Date.now(), {cache: "no-store", credentials: "omit"});
+    const d = await r.json();
+    const n = parseInt(d.numero, 10);
+    if(!d.ok || !Number.isFinite(n)) throw new Error("risposta senza numero");
+    const txt = String(d.numero_formattato ?? n).padStart(+d.cifre || 0, "0");
+    const prima = AL.lettoN;
+    AL.lettoN = n; AL.lettoAt = Date.now(); alStato(true);
+    if($("#alNum").textContent !== txt){
+      // avanzato (anche 99 → 0): scatto e biip; corretto all'indietro: solo cambio
+      const avanti = prima !== undefined && (n > prima || (prima >= 99 && n === 0));
+      $("#alNum").textContent = txt;
+      if(prima !== undefined){ const el = $("#alNum"); el.classList.remove("scatto"); void el.offsetWidth; el.classList.add("scatto"); }
+      if(avanti) alBiip();
+    }
+  }catch(e){
+    // sito irraggiungibile: resta l'ultimo numero letto, la spia diventa rossa dopo 10 s
+    if(!AL.lettoAt || Date.now() - AL.lettoAt > 10000) alStato(false);
+  }
 }
 function alBuf(txt){ const b = $("#alBatti"); b.textContent = txt; b.classList.toggle("on", !!txt); }
 function alClearBuf(){ AL.buf = ""; clearTimeout(AL.bufT); alBuf(""); }
@@ -1117,8 +1166,13 @@ function alClearBuf(){ AL.buf = ""; clearTimeout(AL.bufT); alBuf(""); }
   const fromUrl = parseInt(params.get("n"), 10);
   AL.n = Number.isFinite(fromUrl) ? fromUrl : (alStore.get() ?? (c.primo ?? 1));
   alStore.set(AL.n); alShow(false);
+  if(c.sorgente){
+    AL.remoto = true; $("#alInd").hidden = false; $("#alNum").textContent = "–"; alStato(true);
+    alLeggi(); setInterval(alLeggi, Math.max(1, +c.ogniSec || 2) * 1000);
+  }
 })();
 addEventListener("keydown", e => {
+  if(AL.remoto) return;          // numero dall'eliminacode: la tastiera non lo cambia
   if(e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key;
   if(/^[0-9]$/.test(k)){

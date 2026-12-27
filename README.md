@@ -265,9 +265,16 @@ Un tablet con pulsanti grandi e colorati: FERMA, VAI PIANO, VAI PIÙ FORTE, MARC
 
 ## Allievo macchinista (allievo.html)
 
-Lo stesso quadro di linea di `linea.html`, per il televisore, con in basso una fascia grande "ALLIEVO MACCHINISTA N° 12". Il numero è quello dell'allievo che è alla guida in quel momento. Copiate `allievo.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo.html` (demo: `allievo.html?demo=1`).
+Lo stesso quadro di linea di `linea.html`, per il televisore, con in basso una fascia grande "ALLIEVO MACCHINISTA N° 39". Copiate `allievo.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo.html` (demo: `allievo.html?demo=1`).
 
-Il numero si cambia dal televisore stesso, con una tastiera senza fili, il telecomando del box Android o un puntatore per presentazioni:
+**Il numero arriva dall'eliminacode dell'associazione** (`https://www.fremo-er.it/eliminacode_2/`), lo stesso del display `display.php`:
+
+- la pagina lo rilegge ogni 2 secondi da `api.php?azione=leggi` (sola lettura, non cambia nulla sul sito);
+- quando il numero avanza scatta e fa biip, come il display dell'eliminacode. Chrome lascia suonare solo dopo il primo clic sulla pagina; in kiosk avviate Chrome con `--autoplay-policy=no-user-gesture-required`;
+- in alto a destra la spia **Eliminacode**: verde se il sito risponde, rossa lampeggiante se non risponde da più di 10 secondi (resta l'ultimo numero letto);
+- il televisore deve quindi avere accesso a internet, oltre che alla rete di Rocrail.
+
+Senza internet si può tornare al numero cambiato a mano: in cima al file mettete `sorgente: ""`. Allora il numero si cambia dal televisore stesso, con una tastiera senza fili, il telecomando del box Android o un puntatore per presentazioni:
 
 | Tasto | Effetto |
 |---|---|
@@ -276,8 +283,6 @@ Il numero si cambia dal televisore stesso, con una tastiera senza fili, il telec
 | Cifre e poi Invio | Va a quel numero (Esc annulla) |
 | Clic sulla fascia / clic destro | Successivo / precedente |
 
-- Ogni cambio fa lampeggiare il numero, così si nota anche da lontano.
-- Il numero resta memorizzato su quel televisore anche se si spegne. Per ripartire da un numero preciso aprite `allievo.html?n=1`.
-- Doppio clic fuori dalla fascia per lo schermo intero.
+In questo modo il numero resta memorizzato sul televisore anche se si spegne; `allievo.html?n=1` riparte da 1.
 
-Regolazioni in cima al file, oltre a quelle di `linea.html` (`tema`, `titolo`, `logo`, `ruota`…): `allievo.titolo`, `allievo.sopra` ("Ora alla guida"), `allievo.sotto` (una riga piccola sotto il titolo, per esempio dove ci si iscrive) e `allievo.primo` (il numero da cui si parte la prima volta).
+Regolazioni in cima al file, oltre a quelle di `linea.html` (`tema`, `titolo`, `logo`, `ruota`…), nella sezione `allievo`: `sorgente`, `ogniSec`, `suono`, `titolo`, `sopra` ("Ora alla guida"), `sotto` (una riga piccola sotto il titolo) e `primo`. Il titolo in alto è "Un'altra ferrovia a San Lazzaro 2027".
