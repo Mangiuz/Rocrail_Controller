@@ -23,6 +23,7 @@ Pagine web che si collegano direttamente a Rocrail, come Rocweb: leggono il pian
 | `regolatore.html` + `regolatore.webmanifest` | Regolatore per smartphone, prima versione (leva) | `http://<pc-rocrail>/regolatore.html` |
 | `regolatore2.html` + `regolatore2.webmanifest` | Regolatore per smartphone, seconda versione (manopola a zero centrale) | `http://<pc-rocrail>/regolatore2.html` |
 | `bimbi.html` | Postazione bambini con pulsanti facilitati | `http://<pc-rocrail>/bimbi.html` |
+| `allievo.html` | Quadro di linea per il televisore con il numero ALLIEVO MACCHINISTA in grande | `http://<pc-rocrail>/allievo.html` |
 
 Nella stessa cartella mettete anche il vostro `logo.png`, che compare sul televisore.
 
@@ -42,7 +43,7 @@ Ogni pagina ha una demo con simulatore, che non tocca il plastico: aggiungete `?
 3. Sul tablet, telefono o televisore aprite l'indirizzo della pagina, per esempio `http://<indirizzo-pc-rocrail>/banco.html?posto=Crespellano`.
 4. Per i consensi di linea seguite anche la "Preparazione in Rocrail" più sotto.
 
-Le pagine usano lo stesso collegamento di Rocweb (`plan.xml` più il WebSocket "rcp"). I nomi delle stazioni (`nomi`), i posti (`posti`) e le tratte con consenso (`consensi`) sono scritti in cima a `banco.html`, `linea.html`, `dco.html`, `regolatore.html`, `regolatore2.html` e `bimbi.html`: se li cambiate, cambiateli in tutti allo stesso modo.
+Le pagine usano lo stesso collegamento di Rocweb (`plan.xml` più il WebSocket "rcp"). I nomi delle stazioni (`nomi`), i posti (`posti`) e le tratte con consenso (`consensi`) sono scritti in cima a `banco.html`, `linea.html`, `allievo.html`, `dco.html`, `regolatore.html`, `regolatore2.html` e `bimbi.html`: se li cambiate, cambiateli in tutti allo stesso modo.
 
 # Banco di stazione (banco.html)
 
@@ -261,3 +262,22 @@ Un tablet con pulsanti grandi e colorati: FERMA, VAI PIANO, VAI PIÙ FORTE, MARC
 - Il fischio suona per un secondo e mezzo e si spegne da solo. I tocchi troppo ravvicinati vengono ignorati.
 - **Sicurezza**: senza tocchi per un minuto e mezzo il treno si ferma; se entra in un binario non consentito si ferma; se lo schermo si spegne si ferma. La loco viene tolta dall'automatico di Rocrail.
 - Consiglio: usate un tratto dedicato (per esempio un binario di stazione con la linea chiusa dal DCO) e il tablet in modalità kiosk.
+
+## Allievo macchinista (allievo.html)
+
+Lo stesso quadro di linea di `linea.html`, per il televisore, con in basso una fascia grande "ALLIEVO MACCHINISTA N° 12". Il numero è quello dell'allievo che è alla guida in quel momento. Copiate `allievo.html` in `C:\Rocrail\web` e aprite `http://<pc-rocrail>/allievo.html` (demo: `allievo.html?demo=1`).
+
+Il numero si cambia dal televisore stesso, con una tastiera senza fili, il telecomando del box Android o un puntatore per presentazioni:
+
+| Tasto | Effetto |
+|---|---|
+| Freccia destra o su, Pagina giù, spazio, `+`, Invio (tasto OK del telecomando) | Allievo successivo |
+| Freccia sinistra o giù, Pagina su, `−`, Backspace | Allievo precedente |
+| Cifre e poi Invio | Va a quel numero (Esc annulla) |
+| Clic sulla fascia / clic destro | Successivo / precedente |
+
+- Ogni cambio fa lampeggiare il numero, così si nota anche da lontano.
+- Il numero resta memorizzato su quel televisore anche se si spegne. Per ripartire da un numero preciso aprite `allievo.html?n=1`.
+- Doppio clic fuori dalla fascia per lo schermo intero.
+
+Regolazioni in cima al file, oltre a quelle di `linea.html` (`tema`, `titolo`, `logo`, `ruota`…): `allievo.titolo`, `allievo.sopra` ("Ora alla guida"), `allievo.sotto` (una riga piccola sotto il titolo, per esempio dove ci si iscrive) e `allievo.primo` (il numero da cui si parte la prima volta).
