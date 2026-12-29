@@ -8,19 +8,19 @@ import type { Turno } from "./useEliminacode";
 */
 const DURATA = 620;   // ms di una caduta
 
-function Paletta({ c }: { c: string }) {
+export function Paletta({ c, ms = DURATA }: { c: string; ms?: number }) {
   const [ora, setOra] = useState(c);
   const [prima, setPrima] = useState(c);
   const [giro, setGiro] = useState(0);
   useEffect(() => {
     if (c === ora) return;
     setPrima(ora); setOra(c); setGiro(g => g + 1);
-    const t = setTimeout(() => setPrima(c), DURATA);
+    const t = setTimeout(() => setPrima(c), ms);
     return () => clearTimeout(t);
   }, [c]);   // eslint-disable-line react-hooks/exhaustive-deps
   const gira = prima !== ora;
   return (
-    <div className="paletta">
+    <div className="paletta" style={{ ["--m" as string]: ms + "ms" }}>
       <div className="meta alta"><span>{ora}</span></div>
       <div className="meta bassa"><span>{gira ? prima : ora}</span></div>
       {gira && <div key={"a" + giro} className="meta alta cade"><span>{prima}</span></div>}

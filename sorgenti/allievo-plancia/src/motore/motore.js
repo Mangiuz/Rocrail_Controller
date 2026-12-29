@@ -21,7 +21,8 @@ const CONFIG_BASE = {
     // da dove prendere il numero: l'eliminacode dell'associazione. "" = numero cambiato a mano dal televisore
     sorgente: "https://www.fremo-er.it/eliminacode_2/api.php?azione=leggi",
     ogniSec: 2,              // ogni quanti secondi rileggerlo
-    suono: true              // biip quando il numero avanza (Chrome lo permette dopo il primo clic, o con --autoplay-policy=no-user-gesture-required)
+    suono: true,             // suono quando il numero avanza
+    annuncioSec: 8           // annuncio a tutto schermo per ogni nuovo allievo (0 = nessuno)
   },
   titolo: "Un'altra ferrovia a San Lazzaro 2027",   // "" = "Linea <prima stazione> – <ultima stazione>"
   tema: "acc",             // "acc" = ACC moderno su fondo nero, "tavola" = tavola d'impianto a china

@@ -3,6 +3,7 @@ import { motore } from "@/motore/motore.js";
 import { useLinea } from "@/plancia/useLinea";
 import { useEliminacode } from "@/plancia/useEliminacode";
 import { Tabellone } from "@/plancia/Tabellone";
+import { Annuncio } from "@/plancia/Annuncio";
 import { QuadroLinea } from "@/plancia/QuadroLinea";
 import { Testata } from "@/plancia/Testata";
 
@@ -66,6 +67,8 @@ export default function App() {
       )}
 
       <QuadroLinea stato={stato} giro={giro} />
+
+      <Annuncio turno={turno} secondi={cfg.allievo.annuncioSec} />
     </div>
   );
 }

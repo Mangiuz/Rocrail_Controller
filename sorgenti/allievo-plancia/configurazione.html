@@ -18,7 +18,8 @@
       // da dove prendere il numero: l'eliminacode dell'associazione. "" = numero cambiato con la tastiera del televisore
       sorgente: "https://www.fremo-er.it/eliminacode_2/api.php?azione=leggi",
       ogniSec: 2,
-      suono: true,                     // biip quando il numero avanza
+      suono: true,                     // suono quando il numero avanza (gong se c'è l'annuncio, altrimenti biip)
+      annuncioSec: 8,                  // annuncio a tutto schermo per ogni nuovo allievo, in secondi (0 = nessun annuncio)
       primo: 1                         // solo senza sorgente: numero da cui si parte
     },
     stazioni: [],                      // [] = tutte. Es. ["Casalecchio","Crespellano","Bazzano"]

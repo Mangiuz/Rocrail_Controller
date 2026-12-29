@@ -13,6 +13,7 @@ Costruita con la skill **web-artifacts-builder** (React 18 + TypeScript + Tailwi
 | `src/plancia/useLinea.ts` | Aggancio React al motore |
 | `src/plancia/useEliminacode.ts` | Legge il numero dall'eliminacode di fremo-er.it, oppure dalla tastiera se la sorgente è vuota |
 | `src/plancia/Tabellone.tsx` | Numero dell'allievo su un tabellone a palette (stile e animazione in `src/index.css`) |
+| `src/plancia/Annuncio.tsx` | Annuncio a tutto schermo a palette per ogni nuovo allievo (stile in `src/index.css`) |
 | `src/plancia/Testata.tsx` | Titolo, spie di stato, ora del plastico |
 | `src/plancia/QuadroLinea.tsx` | Il quadro di linea, con legenda e avviso di scollegamento |
 | `src/App.tsx` | La disposizione della plancia |

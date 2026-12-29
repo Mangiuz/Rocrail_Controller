@@ -77,7 +77,51 @@
   box-shadow: 0 .05rem 0 rgba(255,255,255,.06); }
 .paletta .cerniera::before, .paletta .cerniera::after { content: ""; position: absolute; top: -.35rem; width: .5rem; height: 1rem; background: #2A3446; }
 .paletta .cerniera::before { left: -.25rem; } .paletta .cerniera::after { right: -.25rem; }
-.paletta .cade { z-index: 3; animation: cade .31s ease-in forwards; }
-.paletta .scende { z-index: 4; transform: rotateX(90deg); animation: scende .31s .31s ease-out forwards; }
+.paletta .cade { z-index: 3; animation: cade calc(var(--m, 620ms) / 2) ease-in forwards; }
+.paletta .scende { z-index: 4; transform: rotateX(90deg); animation: scende calc(var(--m, 620ms) / 2) calc(var(--m, 620ms) / 2) ease-out forwards; }
 @keyframes cade { to { transform: rotateX(-90deg); filter: brightness(.5); } }
 @keyframes scende { from { transform: rotateX(90deg); filter: brightness(1.4); } to { transform: rotateX(0deg); filter: none; } }
+
+/* ---------- annuncio a tutto schermo, a palette ---------- */
+.annuncio { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+.annuncio.esce { animation: annuncio-esce .25s .75s linear forwards; }
+@keyframes annuncio-esce { to { opacity: 0; } }
+.annuncio-fondo { position: absolute; inset: 0; background-color: #04080F; }
+
+/* onda: 16 x 9 palette che girano in diagonale, prima ambra e poi via */
+.onda { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(9, 1fr);
+  gap: .25rem; perspective: 80rem; z-index: 20; pointer-events: none; }
+.onda i { background: linear-gradient(180deg, #FFC233 0 49.4%, #C98A00 49.6% 50.4%, #FFB000 50.6%); border-radius: .3rem;
+  transform: rotateX(90deg); animation: onda-apre .75s cubic-bezier(.3,.7,.3,1) both; }
+@keyframes onda-apre { 0% { transform: rotateX(90deg); } 30%, 55% { transform: rotateX(0); } 99% { opacity: 1; } 100% { transform: rotateX(-90deg); opacity: 0; } }
+.onda.chiude i { animation: onda-chiude .4s cubic-bezier(.3,.7,.3,1) both; }
+@keyframes onda-chiude { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+
+/* bande a strisce che scorrono, come le sbarre del passaggio a livello */
+.annuncio-banda { position: absolute; left: 0; right: 0; height: 2.4rem;
+  background: repeating-linear-gradient(-45deg, #FFB000 0 2rem, #0B0E13 2rem 4rem); background-size: 5.66rem 100%;
+  box-shadow: 0 0 2rem rgba(255,176,0,.35); animation: banda-scorre 1s linear infinite; }
+.annuncio-banda.alta { top: 1.6rem; }
+.annuncio-banda.bassa { top: 53.2rem; animation-direction: reverse; }
+@keyframes banda-scorre { to { background-position: 5.66rem 0; } }
+
+/* cifre giganti */
+/* fra le due bande (4 rem - 53 rem), centrato: è la sola cosa sullo schermo */
+.annuncio-numero { position: absolute; left: 0; right: 0; top: 5.6rem; height: 46rem; display: flex; justify-content: center; align-items: center; gap: 2.2rem; }
+.paletta-grande .paletta { width: 33rem; height: 45rem; font-size: 44rem; font-weight: 800; perspective: 100rem;
+  transition: box-shadow .3s, transform .3s; }
+.paletta-grande .paletta .alta { border-radius: 1rem 1rem 0 0; }
+.paletta-grande .paletta .bassa { border-radius: 0 0 1rem 1rem; }
+.paletta-grande .paletta .meta { transition: background .25s, color .25s; }
+.paletta-grande .paletta .cerniera { height: .5rem; margin-top: -.25rem; }
+/* numero fermo: palette accese in ambra, cifre nere, battito */
+.acceso .paletta-grande .paletta { color: #0A0D12; animation: battito 1.1s .1s ease-in-out infinite; }
+.acceso .paletta-grande .paletta .alta { background: linear-gradient(180deg, #FFC84A, #FFB000); }
+.acceso .paletta-grande .paletta .bassa { background: linear-gradient(180deg, #F0A400, #FFB000); }
+@keyframes battito { 0%, 100% { box-shadow: 0 0 2rem rgba(255,176,0,.45); transform: scale(1); }
+  12% { box-shadow: 0 0 6rem rgba(255,176,0,.95), 0 0 12rem rgba(255,176,0,.5); transform: scale(1.035); } }
+
+/* due lampi a tutto schermo quando il numero si ferma */
+.annuncio-lampo { position: absolute; inset: 0; z-index: 10; background: #FFB000; pointer-events: none; mix-blend-mode: screen;
+  animation: lampo-doppio .7s ease-out forwards; }
+@keyframes lampo-doppio { 0% { opacity: .75; } 18% { opacity: 0; } 32% { opacity: .55; } 55%, 100% { opacity: 0; } }
