@@ -3,7 +3,7 @@ export interface StatoLinea {
   treni?: number; itinerari?: number; stazioni?: number; locomotive?: number;
   inLinea?: { treno: string; dove: string }[];
 }
-export interface ConfigAllievo { titolo: string; sopra: string; sotto: string; primo: number; sorgente: string; ogniSec: number; suono: boolean; annuncioSec: number }
+export interface ConfigAllievo { titolo: string; sopra: string; sotto: string; primo: number; sorgente: string; ogniSec: number; suono: boolean; annuncioSec: number; annuncioStile: string }
 export const motore: {
   config: { titolo: string; logo: string; allievo: ConfigAllievo; [k: string]: unknown };
   avvia(): void;

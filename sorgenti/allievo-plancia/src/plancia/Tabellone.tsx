@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Turno } from "./useEliminacode";
 
 /*
@@ -8,17 +8,20 @@ import type { Turno } from "./useEliminacode";
 */
 const DURATA = 620;   // ms di una caduta
 
-export function Paletta({ c, ms = DURATA }: { c: string; ms?: number }) {
+/** forza: se cambia, la paletta gira anche quando la cifra resta la stessa (es. 20 → 21, la decina). */
+export function Paletta({ c, ms = DURATA, forza = 0 }: { c: string; ms?: number; forza?: number }) {
   const [ora, setOra] = useState(c);
   const [prima, setPrima] = useState(c);
-  const [giro, setGiro] = useState(0);
+  const [giro, setGiro] = useState(0);        // 0 = ferma; altrimenti numero della caduta in corso
+  const forzaPrima = useRef(forza);
   useEffect(() => {
-    if (c === ora) return;
-    setPrima(ora); setOra(c); setGiro(g => g + 1);
-    const t = setTimeout(() => setPrima(c), ms);
+    const forzata = forza !== forzaPrima.current; forzaPrima.current = forza;
+    if (c === ora && !forzata) return;
+    setPrima(ora); setOra(c); setGiro(g => Math.abs(g) + 1);
+    const t = setTimeout(() => setGiro(g => -g), ms);     // negativo = caduta finita
     return () => clearTimeout(t);
-  }, [c]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const gira = prima !== ora;
+  }, [c, forza]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const gira = giro > 0;
   return (
     <div className="paletta" style={{ ["--m" as string]: ms + "ms" }}>
       <div className="meta alta"><span>{ora}</span></div>

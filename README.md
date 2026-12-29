@@ -309,7 +309,10 @@ La terza versione della schermata allievo, progettata con la skill web-artifacts
 
 - Stile display di cabina: fondo blu-grafite con reticolo tecnico, ambra di segnalazione, pannelli squadrati con l'angolo smussato, caratteri Barlow Condensed e JetBrains Mono.
 - **Numero su un tabellone a palette**, come quelli delle stazioni: a ogni nuovo allievo le palette girano e scoprono il numero nuovo, il bordo lampeggia, una passata di luce attraversa il titolo e suona il biip.
-- **Annuncio a tutto schermo** a ogni nuovo allievo, tutto a palette: un'onda di palette ambra copre lo schermo, poi restano solo le cifre giganti, che fanno un giro completo e si fermano sul numero nuovo; due lampi ambra e le cifre si accendono e pulsano. Con un gong da stazione. Dura `annuncioSec` secondi (8; 0 = nessun annuncio).
+- **Annuncio a tutto schermo** a ogni nuovo allievo, tutto a palette e con un gong da stazione: un'onda di palette ambra copre lo schermo, poi restano solo le cifre giganti. Dura `annuncioSec` secondi (8; 0 = nessun annuncio). Due stili, scelti con `annuncioStile`:
+  - `"colpo"` (di base): ogni paletta cade **una volta sola**, pesante e con un rimbalzo, dal numero vecchio al nuovo; all'arrivo lo schermo trema, partono due onde d'urto ambra e due lampi, e le palette si accendono e pulsano;
+  - `"giro"`: le cifre fanno tutto il giro 0–9 prima di fermarsi sul numero nuovo.
+  Per provare l'altro senza toccare il file: `allievo-plancia.html?annuncio=giro`.
 - Titolo "ALLIEVO / MACCHINISTA" su due righe e la fila **In marcia** con i treni e la stazione dove si trovano.
 - Linea in tempo reale con legenda: itinerari in ambra con la luce che scorre, binari occupati in rosso che pulsano.
 - Numero dall'eliminacode di fremo-er.it, come `allievo.html` (spia "Eliminacode" in alto).

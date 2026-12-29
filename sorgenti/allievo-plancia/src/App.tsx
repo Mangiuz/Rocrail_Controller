@@ -68,7 +68,8 @@ export default function App() {
 
       <QuadroLinea stato={stato} giro={giro} />
 
-      <Annuncio turno={turno} secondi={cfg.allievo.annuncioSec} />
+      <Annuncio turno={turno} secondi={cfg.allievo.annuncioSec}
+        stile={(new URLSearchParams(location.search).get("annuncio") || cfg.allievo.annuncioStile) === "giro" ? "giro" : "colpo"} />
     </div>
   );
 }

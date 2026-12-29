@@ -22,7 +22,8 @@ const CONFIG_BASE = {
     sorgente: "https://www.fremo-er.it/eliminacode_2/api.php?azione=leggi",
     ogniSec: 2,              // ogni quanti secondi rileggerlo
     suono: true,             // suono quando il numero avanza
-    annuncioSec: 8           // annuncio a tutto schermo per ogni nuovo allievo (0 = nessuno)
+    annuncioSec: 8,          // annuncio a tutto schermo per ogni nuovo allievo (0 = nessuno)
+    annuncioStile: "colpo"   // "colpo" oppure "giro"
   },
   titolo: "Un'altra ferrovia a San Lazzaro 2027",   // "" = "Linea <prima stazione> – <ultima stazione>"
   tema: "acc",             // "acc" = ACC moderno su fondo nero, "tavola" = tavola d'impianto a china

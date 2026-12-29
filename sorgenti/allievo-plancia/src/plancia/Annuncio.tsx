@@ -9,6 +9,9 @@ import type { Turno } from "./useEliminacode";
     0,9 s  le cifre giganti, a tutta pagina, fanno un giro completo e si fermano sul numero nuovo
     ~2,6 s due lampi ambra, le cifre si accendono e pulsano
     fine   seconda onda di palette, poi torna la plancia
+  Con stile "colpo" (quello di base) le cifre non fanno il giro: ogni paletta
+  cade una volta sola, pesante, dal numero vecchio al nuovo; all'arrivo lo
+  schermo trema, partono due onde d'urto, i lampi e le palette si accendono.
   Tutto sta sopra l'80 % dell'altezza: in basso alcuni televisori tagliano.
 */
 const CIFRE = "0123456789";
@@ -42,6 +45,18 @@ function Cifra({ da, a, i }: { da: string; a: string; i: number }) {
   return <div className="paletta-grande"><Paletta c={ora} ms={110} /></div>;
 }
 
+/** Stile "colpo": una sola caduta, lenta e con rimbalzo, la seconda cifra poco dopo la prima. */
+const COLPO_PARTENZA = 1000, COLPO_RITARDO = 260, COLPO_CADUTA = 560;
+function CifraColpo({ da, a, i }: { da: string; a: string; i: number }) {
+  const [c, setC] = useState(da);
+  const [forza, setForza] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => { setC(a); setForza(1); }, COLPO_PARTENZA + i * COLPO_RITARDO);
+    return () => clearTimeout(t);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="paletta-grande"><Paletta c={c} ms={COLPO_CADUTA} forza={forza} /></div>;
+}
+
 function Onda({ chiude }: { chiude?: boolean }) {
   const tessere = useMemo(() => Array.from({ length: COLONNE * RIGHE }, (_, k) => k), []);
   return (
@@ -55,7 +70,7 @@ function Onda({ chiude }: { chiude?: boolean }) {
   );
 }
 
-export function Annuncio({ turno, secondi }: { turno: Turno; secondi: number }) {
+export function Annuncio({ turno, secondi, stile }: { turno: Turno; secondi: number; stile: "colpo" | "giro" }) {
   const [vivo, setVivo] = useState<{ giro: number; da: string; a: string; fermo: boolean; esce: boolean } | null>(null);
 
   useEffect(() => {
@@ -65,7 +80,8 @@ export function Annuncio({ turno, secondi }: { turno: Turno; secondi: number }) 
     const da = turno.vecchio.padStart(turno.testo.length, "0");
     const passi = Math.max(...turno.testo.split("").map((c, i) =>
       passiGiro(CIFRE.includes(da[i]) ? CIFRE.indexOf(da[i]) : 0, Math.max(0, CIFRE.indexOf(c)), 10, MIN_CIFRA(i))));
-    const fermo = PARTENZA + passi * SCATTO + 150;
+    const fermo = stile === "giro" ? PARTENZA + passi * SCATTO + 150
+      : COLPO_PARTENZA + (turno.testo.length - 1) * COLPO_RITARDO + COLPO_CADUTA;
     setVivo({ giro: turno.avanti, da: turno.vecchio, a: turno.testo, fermo: false, esce: false });
     const t1 = setTimeout(() => setVivo(v => v && { ...v, fermo: true }), fermo);
     const t2 = setTimeout(() => setVivo(v => v && { ...v, esce: true }), durata - 1000);
@@ -76,14 +92,17 @@ export function Annuncio({ turno, secondi }: { turno: Turno; secondi: number }) 
   if (!vivo) return null;
   const da = vivo.da.padStart(vivo.a.length, "0");
   return (
-    <div key={vivo.giro} className={"annuncio " + (vivo.esce ? "esce" : "")} role="alert" aria-live="assertive">
+    <div key={vivo.giro} className={"annuncio " + (vivo.esce ? "esce " : "") + (stile === "colpo" && vivo.fermo ? "scossa" : "")} role="alert" aria-live="assertive">
       <div className="annuncio-fondo reticolo" />
       <div className="annuncio-banda alta" />
       <div className="annuncio-banda bassa" />
 
-      <div className={"annuncio-numero " + (vivo.fermo ? "acceso" : "")}>
-        {vivo.a.split("").map((c, i) => <Cifra key={i} da={da[i]} a={c} i={i} />)}
+      <div className={"annuncio-numero " + (stile === "colpo" ? "colpo " : "") + (vivo.fermo ? "acceso" : "")}>
+        {vivo.a.split("").map((c, i) => stile === "colpo"
+          ? <CifraColpo key={i} da={da[i]} a={c} i={i} />
+          : <Cifra key={i} da={da[i]} a={c} i={i} />)}
       </div>
+      {stile === "colpo" && vivo.fermo && <><div className="onda-urto" /><div className="onda-urto seconda" /></>}
 
       {vivo.fermo && <div className="annuncio-lampo" />}
       <Onda />

@@ -125,3 +125,29 @@
 .annuncio-lampo { position: absolute; inset: 0; z-index: 10; background: #FFB000; pointer-events: none; mix-blend-mode: screen;
   animation: lampo-doppio .7s ease-out forwards; }
 @keyframes lampo-doppio { 0% { opacity: .75; } 18% { opacity: 0; } 32% { opacity: .55; } 55%, 100% { opacity: 0; } }
+
+/* ---------- annuncio, stile "colpo": una sola caduta pesante ---------- */
+/* la metà bassa scende con un rimbalzo, come una paletta grande e pesante */
+.colpo .paletta-grande .paletta .cade { animation-timing-function: cubic-bezier(.55,0,1,.45); }
+.colpo .paletta-grande .paletta .scende { animation-name: scende-colpo; animation-timing-function: linear; }
+@keyframes scende-colpo {
+  0%   { transform: rotateX(90deg); filter: brightness(1.6); }
+  55%  { transform: rotateX(0deg); }
+  70%  { transform: rotateX(22deg); }
+  85%  { transform: rotateX(0deg); }
+  93%  { transform: rotateX(6deg); }
+  100% { transform: rotateX(0deg); filter: none; }
+}
+/* all'arrivo lo schermo trema */
+.annuncio.scossa .annuncio-numero { animation: scossa .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes scossa {
+  10% { transform: translate(-1.2rem, .6rem) scale(1.04); } 25% { transform: translate(1rem, -.5rem) scale(1.03); }
+  40% { transform: translate(-.7rem, .3rem); } 55% { transform: translate(.5rem, -.2rem); }
+  70% { transform: translate(-.25rem, .1rem); } 100% { transform: none; }
+}
+/* onde d'urto: un riquadro ambra che parte dalle palette e si allarga fino a uscire dallo schermo */
+.onda-urto { position: absolute; left: 50%; top: 28.6rem; width: 70rem; height: 46rem; margin: -23rem 0 0 -35rem; z-index: 9;
+  border: .9rem solid #FFB000; border-radius: 1.4rem; pointer-events: none; box-shadow: 0 0 4rem #FFB000, inset 0 0 4rem rgba(255,176,0,.6);
+  animation: urto .9s cubic-bezier(.1,.7,.3,1) forwards; }
+.onda-urto.seconda { animation-delay: .18s; border-width: .5rem; opacity: 0; }
+@keyframes urto { 0% { transform: scale(.95); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
