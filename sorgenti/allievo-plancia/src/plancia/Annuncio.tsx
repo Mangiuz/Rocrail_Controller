@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Paletta } from "./Tabellone";
 import type { Turno } from "./useEliminacode";
+import { AnnuncioPazzo } from "./AnnuncioPazzo";
+import type { StileAnnuncio } from "./stile";
 
 /*
   ANNUNCIO A TUTTO SCHERMO per ogni nuovo allievo, tutto a palette come un
@@ -70,7 +72,14 @@ function Onda({ chiude }: { chiude?: boolean }) {
   );
 }
 
-export function Annuncio({ turno, secondi, stile }: { turno: Turno; secondi: number; stile: "colpo" | "giro" }) {
+/** Sceglie l'annuncio: "pazzo" (il treno e il muro di palette) oppure le palette giganti ("colpo", "giro"). */
+export function Annuncio({ turno, secondi, stile, suono }: { turno: Turno; secondi: number; stile: StileAnnuncio; suono: boolean }) {
+  return stile === "pazzo"
+    ? <AnnuncioPazzo turno={turno} secondi={secondi} suono={suono} />
+    : <AnnuncioPalette turno={turno} secondi={secondi} stile={stile} />;
+}
+
+function AnnuncioPalette({ turno, secondi, stile }: { turno: Turno; secondi: number; stile: "colpo" | "giro" }) {
   const [vivo, setVivo] = useState<{ giro: number; da: string; a: string; fermo: boolean; esce: boolean } | null>(null);
 
   useEffect(() => {

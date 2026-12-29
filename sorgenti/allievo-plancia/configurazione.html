@@ -19,10 +19,11 @@
       sorgente: "https://www.fremo-er.it/eliminacode_2/api.php?azione=leggi",
       ogniSec: 2,
       suono: true,                     // suono quando il numero avanza (gong se c'è l'annuncio, altrimenti biip)
-      annuncioSec: 8,                  // annuncio a tutto schermo per ogni nuovo allievo, in secondi (0 = nessun annuncio)
-      annuncioStile: "colpo",          // "colpo" = le palette cadono una volta sola, con un colpo
+      annuncioSec: 10,                 // annuncio a tutto schermo per ogni nuovo allievo, in secondi (0 = nessun annuncio)
+      annuncioStile: "pazzo",          // "pazzo" = passaggio a livello, passa il treno, muro di palette che disegna il numero, botto
+                                       // "colpo" = le palette giganti cadono una volta sola, con un colpo
                                        // "giro"  = le cifre fanno tutto il giro 0-9 prima di fermarsi
-                                       // (per provare l'altro senza toccare il file: ?annuncio=giro)
+                                       // (per provarli senza toccare il file: ?annuncio=colpo, ?annuncio=giro)
       primo: 1                         // solo senza sorgente: numero da cui si parte
     },
     stazioni: [],                      // [] = tutte. Es. ["Casalecchio","Crespellano","Bazzano"]

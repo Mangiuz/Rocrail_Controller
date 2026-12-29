@@ -4,6 +4,7 @@ import { useLinea } from "@/plancia/useLinea";
 import { useEliminacode } from "@/plancia/useEliminacode";
 import { Tabellone } from "@/plancia/Tabellone";
 import { Annuncio } from "@/plancia/Annuncio";
+import { stileAnnuncio } from "@/plancia/stile";
 import { QuadroLinea } from "@/plancia/QuadroLinea";
 import { Testata } from "@/plancia/Testata";
 
@@ -68,8 +69,7 @@ export default function App() {
 
       <QuadroLinea stato={stato} giro={giro} />
 
-      <Annuncio turno={turno} secondi={cfg.allievo.annuncioSec}
-        stile={(new URLSearchParams(location.search).get("annuncio") || cfg.allievo.annuncioStile) === "giro" ? "giro" : "colpo"} />
+      <Annuncio turno={turno} secondi={cfg.allievo.annuncioSec} stile={stileAnnuncio(cfg.allievo)} suono={cfg.allievo.suono} />
     </div>
   );
 }

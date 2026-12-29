@@ -309,10 +309,11 @@ La terza versione della schermata allievo, progettata con la skill web-artifacts
 
 - Stile display di cabina: fondo blu-grafite con reticolo tecnico, ambra di segnalazione, pannelli squadrati con l'angolo smussato, caratteri Barlow Condensed e JetBrains Mono.
 - **Numero su un tabellone a palette**, come quelli delle stazioni: a ogni nuovo allievo le palette girano e scoprono il numero nuovo, il bordo lampeggia, una passata di luce attraversa il titolo e suona il biip.
-- **Annuncio a tutto schermo** a ogni nuovo allievo, tutto a palette e con un gong da stazione: un'onda di palette ambra copre lo schermo, poi restano solo le cifre giganti. Dura `annuncioSec` secondi (8; 0 = nessun annuncio). Due stili, scelti con `annuncioStile`:
-  - `"colpo"` (di base): ogni paletta cade **una volta sola**, pesante e con un rimbalzo, dal numero vecchio al nuovo; all'arrivo lo schermo trema, partono due onde d'urto ambra e due lampi, e le palette si accendono e pulsano;
+- **Annuncio a tutto schermo** a ogni nuovo allievo, tutto a palette e con un gong da stazione: un'onda di palette ambra copre lo schermo, poi restano solo le cifre giganti. Dura `annuncioSec` secondi (10; 0 = nessun annuncio). Tre stili, scelti con `annuncioStile`:
+  - `"pazzo"` (di base): **passaggio a livello** con croce di Sant'Andrea, luci rosse e campanella; **passa un treno** a tutta velocità con la tromba e lo schermo che trema; dietro resta un **muro di 640 palette** che si girano a onda e disegnano il numero; poi il **botto** (lampo, anelli d'urto, coriandoli a palette) e il numero pulsa mentre il muro scintilla. Suoni sintetizzati dalla pagina, nessun file;
+  - `"colpo"`: ogni paletta cade **una volta sola**, pesante e con un rimbalzo, dal numero vecchio al nuovo; all'arrivo lo schermo trema, partono due onde d'urto ambra e due lampi, e le palette si accendono e pulsano;
   - `"giro"`: le cifre fanno tutto il giro 0–9 prima di fermarsi sul numero nuovo.
-  Per provare l'altro senza toccare il file: `allievo-plancia.html?annuncio=giro`.
+  Per provarli senza toccare il file: `allievo-plancia.html?annuncio=colpo` oppure `?annuncio=giro`.
 - Titolo "ALLIEVO / MACCHINISTA" su due righe e la fila **In marcia** con i treni e la stazione dove si trovano.
 - Linea in tempo reale con legenda: itinerari in ambra con la luce che scorre, binari occupati in rosso che pulsano.
 - Numero dall'eliminacode di fremo-er.it, come `allievo.html` (spia "Eliminacode" in alto).

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ConfigAllievo } from "@/motore/motore.js";
+import { stileAnnuncio } from "./stile";
 
 export interface Turno {
   testo: string;          // come lo scrive l'eliminacode, per esempio "07"
@@ -31,7 +32,11 @@ function gong() {
     });
   } catch { /* niente audio: pazienza */ }
 }
-function suona(annuncio: boolean) { if (annuncio) gong(); else biip(); }
+/** Suono al cambio: con l'annuncio "pazzo" i suoni li fa l'annuncio stesso, al momento giusto. */
+function suona(c: ConfigAllievo) {
+  if (!c.annuncioSec) biip();
+  else if (stileAnnuncio(c) !== "pazzo") gong();
+}
 function biip() {
   try {
     audio = audio || new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
@@ -80,7 +85,7 @@ export function useEliminacode(c: ConfigAllievo): Turno {
         const prima = ultimo.current.n;
         const avanti = prima !== undefined && (n > prima || (prima >= 99 && n === 0));
         ultimo.current = { n, at: Date.now() };
-        if (avanti && c.suono) suona(!!c.annuncioSec);
+        if (avanti && c.suono) suona(c);
         if (!vivo) return;
         setT(s => ({ ...s, testo, numero: n, cifre, ok: true, remoto: true,
           aggiornato: d.ultimo_aggiornamento ? new Date(d.ultimo_aggiornamento) : s.aggiornato,
@@ -94,14 +99,14 @@ export function useEliminacode(c: ConfigAllievo): Turno {
     leggi();
     const id = setInterval(leggi, Math.max(1, c.ogniSec || 2) * 1000);
     return () => { vivo = false; clearInterval(id); };
-  }, [remoto, c.sorgente, c.ogniSec, c.suono, c.annuncioSec]);
+  }, [remoto, c.sorgente, c.ogniSec, c.suono, c.annuncioSec, c.annuncioStile]);
 
   useEffect(() => {
     if (remoto) return;
     const passo = (d: number) => setT(s => {
       const n = Math.max(0, Math.min(99, (s.numero ?? 0) + d));
       try { localStorage.setItem("allievo.n", String(n)); } catch { /* */ }
-      if (d > 0 && c.suono) suona(!!c.annuncioSec);
+      if (d > 0 && c.suono) suona(c);
       return { ...s, numero: n, testo: String(n).padStart(2, "0"), scatti: s.scatti + 1,
         avanti: d > 0 ? s.avanti + 1 : s.avanti, vecchio: d > 0 ? s.testo : s.vecchio };
     });
@@ -111,7 +116,7 @@ export function useEliminacode(c: ConfigAllievo): Turno {
     };
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
-  }, [remoto, c.suono, c.annuncioSec]);
+  }, [remoto, c.suono, c.annuncioSec, c.annuncioStile]);
 
   return t;
 }
